@@ -48,6 +48,12 @@ class ProgrammingBackend(ABC):
         the expected MCU for ``target``."""
 
     @abstractmethod
+    def is_protected(self, target: Target) -> bool | None:
+        """Whether the target currently has read/write protection enabled.
+
+        Returns ``None`` when the adapter/protocol cannot determine this."""
+
+    @abstractmethod
     def halt(self, target: Target) -> None:
         """Halt the core so memory operations are safe to perform."""
 

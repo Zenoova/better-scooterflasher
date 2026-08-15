@@ -46,6 +46,7 @@ class FakeBackend(ProgrammingBackend):
         self._memory: dict[tuple[str, str], bytearray] = {}
         self.write_log: list[tuple[str, str, int]] = []
         self.disconnect_calls = 0
+        self.reset_calls = 0
 
     def _maybe_fail(self, method: str) -> None:
         exc = self._fail_on.pop(method, None)
@@ -77,6 +78,11 @@ class FakeBackend(ProgrammingBackend):
             detected_chip_id=self.chip_id,
             matches_expected=matches,
         )
+
+    def is_protected(self, target: Target) -> bool | None:
+        self._maybe_fail("is_protected")
+        self._require_connected()
+        return self.protected
 
     def halt(self, target: Target) -> None:
         self._maybe_fail("halt")
@@ -126,6 +132,7 @@ class FakeBackend(ProgrammingBackend):
     def reset(self, target: Target) -> None:
         self._maybe_fail("reset")
         self._require_connected()
+        self.reset_calls += 1
 
     def disconnect(self) -> None:
         self.disconnect_calls += 1
