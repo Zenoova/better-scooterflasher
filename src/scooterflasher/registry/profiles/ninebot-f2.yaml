@@ -1,0 +1,85 @@
+# Auto-migrated from ScooterFlasher V1 + origin/pyqt6@6db108e.
+# See docs/migration-from-v1.md for provenance and caveats.
+schema_version: 1
+model_id: ninebot-f2
+display_name: Ninebot F2
+manufacturer: Segway-Ninebot
+aliases: []
+targets:
+- id: ninebot-f2-esc
+  protocol: swd
+  description: ESC (motor controller) target.
+  mcu:
+    name: STM32F1x-compatible ESC MCU (ST/GD32/AT32)
+    family: STM32F1
+    core: Cortex-M3
+    flash_size_bytes: 131072
+    ram_size_bytes: 32768
+    page_size_bytes: 1024
+  regions:
+  - name: bootloader
+    kind: bootloader
+    start: 0
+    length: 4096
+    description: DRV bootloader (mi_DRV.bin / mi_DRV_GD32.bin / nb_DRV.bin / nb_DRV_AT32.bin).
+  - name: firmware
+    kind: firmware
+    start: 4096
+    length: 110592
+    description: ESC application firmware.
+  - name: userdata
+    kind: userdata
+    start: 114688
+    length: 1023
+    description: Configuration block (serial number, mileage, activation state).
+detection: []
+serial_number_rule:
+  target_id: ninebot-f2-esc
+  region: userdata
+  offset: 32
+  length: 14
+  encoding: ascii
+  pattern: ^[A-Z0-9]{14}$
+capabilities:
+- capability: probe
+  status: experimental
+- capability: backup
+  status: experimental
+- capability: flash_firmware
+  status: experimental
+- capability: flash_bootloader
+  status: experimental
+- capability: erase
+  status: experimental
+- capability: userdata_read
+  status: experimental
+- capability: userdata_edit
+  status: experimental
+- capability: serial_number_change
+  status: experimental
+- capability: mileage_change
+  status: experimental
+- capability: restore
+  status: experimental
+adapter_constraints:
+- adapter: stlink
+  status: experimental
+  notes: Original ScooterFlasher V1 default adapter; not yet hardware-tested by V2.
+- adapter: raspberrypi-gpio
+  status: experimental
+  max_clock_khz: 1000
+  notes: Ported from better-scooterflasher-fork commit 10e16e2 (SWDIO=GPIO22, SWCLK=GPIO23,
+    chip 0, linuxgpiod, no SRST wired).
+- adapter: cmsis-dap
+  status: unknown
+- adapter: jlink
+  status: unknown
+artifact_constraints:
+- target_id: ninebot-f2-esc
+  region_name: firmware
+support_status: experimental
+notes: Flash/RAM sizes for the ESC MCU are inferred from known region offsets in ScooterFlasher
+  V1, not confirmed against a datasheet. BLE (nRF51) flashing is explicitly UNSUPPORTED
+  for this model, matching the check added in ScooterFlasher origin/pyqt6 commit 6db108e
+  ('BLE flashing is not currently supported for this model'). No BLE target is defined;
+  enabling it requires a tested profile update with hardware evidence.

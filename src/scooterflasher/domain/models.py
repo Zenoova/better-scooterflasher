@@ -162,8 +162,15 @@ class DetectionSignature(_Model):
 
 
 class SerialNumberRule(_Model):
-    """Where and how a device serial number is stored."""
+    """Where and how a device serial number is stored.
 
+    ``target_id`` is required (not inferred) because a profile's targets
+    routinely reuse the same region name (e.g. both an ESC and a BLE target
+    have a ``userdata`` region) — without it, ``region`` alone would be
+    ambiguous.
+    """
+
+    target_id: str
     region: str
     offset: int
     length: int
@@ -296,11 +303,17 @@ class ScooterProfile(_Model):
                 )
 
         if self.serial_number_rule is not None:
-            all_region_names = {r.name for t in self.targets for r in t.regions}
-            if self.serial_number_rule.region not in all_region_names:
+            rule = self.serial_number_rule
+            if rule.target_id not in known_target_ids:
                 raise ValueError(
                     f"profile {self.model_id!r} serial_number_rule references "
-                    f"unknown region {self.serial_number_rule.region!r}"
+                    f"unknown target_id {rule.target_id!r}"
+                )
+            target = next(t for t in self.targets if t.id == rule.target_id)
+            if rule.region not in {r.name for r in target.regions}:
+                raise ValueError(
+                    f"profile {self.model_id!r} serial_number_rule references "
+                    f"unknown region {rule.region!r} on target {rule.target_id!r}"
                 )
 
         return self

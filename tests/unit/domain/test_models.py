@@ -159,7 +159,20 @@ def test_profile_rejects_artifact_constraint_with_unknown_region() -> None:
 
 def test_profile_rejects_serial_rule_with_unknown_region() -> None:
     with pytest.raises(ValidationError, match="unknown region"):
-        _profile(serial_number_rule=SerialNumberRule(region="does-not-exist", offset=8, length=13))
+        _profile(
+            serial_number_rule=SerialNumberRule(
+                target_id="nrf51822-xiaomi", region="does-not-exist", offset=8, length=13
+            )
+        )
+
+
+def test_profile_rejects_serial_rule_with_unknown_target() -> None:
+    with pytest.raises(ValidationError, match="unknown target_id"):
+        _profile(
+            serial_number_rule=SerialNumberRule(
+                target_id="does-not-exist", region="userdata", offset=8, length=13
+            )
+        )
 
 
 def test_profile_rejects_invalid_model_id_slug() -> None:
