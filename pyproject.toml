@@ -1,0 +1,78 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "scooterflasher"
+version = "2.0.0.dev0"
+description = "Safety-first firmware recovery and flashing tool for electric scooters"
+readme = "README.md"
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+authors = [{ name = "ScooterFlasher contributors" }]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: End Users/Desktop",
+    "License :: OSI Approved :: GNU General Public License v3 or later (GPLv3+)",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: System :: Hardware",
+]
+dependencies = [
+    "click>=8.1,<9",
+    "pydantic>=2.6,<3",
+    "PyYAML>=6.0,<7",
+    "platformdirs>=4.2,<5",
+]
+
+[project.urls]
+Homepage = "https://github.com/gumbraise/better-scooterflasher"
+
+[project.scripts]
+scooterflasher = "scooterflasher.cli.main:main"
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0,<9",
+    "pytest-cov>=5.0,<6",
+    "mypy>=1.10,<2",
+    "ruff>=0.6,<1",
+    "types-PyYAML",
+    "build>=1.2,<2",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/scooterflasher"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "docs", "README.md", "LICENSE", "CHANGELOG.md"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = [
+    "hardware: requires physical hardware-in-the-loop setup (deselected by default)",
+]
+
+[tool.coverage.run]
+source = ["src/scooterflasher"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "C4"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+files = ["src/scooterflasher"]
+
+[[tool.mypy.overrides]]
+module = "scooterflasher.backend.openocd.*"
+warn_unused_ignores = true
