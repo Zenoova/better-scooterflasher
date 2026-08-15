@@ -44,7 +44,6 @@ def test_doctor_json_output_is_valid_json(tmp_path, monkeypatch) -> None:
 
 def test_unimplemented_commands_fail_loudly_not_silently() -> None:
     for args in (
-        ["devices", "list"],
         ["adapters", "list"],
         ["probe"],
         ["backup"],
