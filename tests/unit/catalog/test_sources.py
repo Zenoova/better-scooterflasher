@@ -20,6 +20,10 @@ from scooterflasher.catalog.sources import format_source_label
             "https://gitlab.com/some-group/some-project/-/raw/main/fw.bin",
             "Gitlab.com (some-group/some-project)",
         ),
+        (
+            "https://raw.githubusercontent.com/scooterhacking/firmware/master/m365/DRV/1.5.6.bin",
+            "Github.com (scooterhacking/firmware)",
+        ),
         ("https://scooterhacking.org/firmware/x.bin", "Scooterhacking.org"),
         ("https://example.com/x.bin", "Example.com"),
         ("https://www.example.com/x.bin", "Example.com"),

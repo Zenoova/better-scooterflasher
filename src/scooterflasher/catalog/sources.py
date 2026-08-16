@@ -9,9 +9,13 @@ from __future__ import annotations
 
 from urllib.parse import urlparse
 
+# host -> (display label, index of the path segment the owner/repo pair starts at)
 _REPO_HOSTS = {
-    "github.com": "Github.com",
-    "gitlab.com": "Gitlab.com",
+    "github.com": ("Github.com", 0),
+    "gitlab.com": ("Gitlab.com", 0),
+    # raw.githubusercontent.com/<owner>/<repo>/<branch>/<path...> - same owner/repo,
+    # just one host over from github.com itself.
+    "raw.githubusercontent.com": ("Github.com", 0),
 }
 
 
@@ -19,11 +23,12 @@ def format_source_label(url: str) -> str:
     parsed = urlparse(url)
     host = parsed.netloc.lower().removeprefix("www.")
 
-    repo_label = _REPO_HOSTS.get(host)
-    if repo_label is not None:
+    repo_host = _REPO_HOSTS.get(host)
+    if repo_host is not None:
+        repo_label, start = repo_host
         parts = [p for p in parsed.path.split("/") if p]
-        if len(parts) >= 2:
-            owner, repo = parts[0], parts[1]
+        if len(parts) >= start + 2:
+            owner, repo = parts[start], parts[start + 1]
             return f"{repo_label} ({owner}/{repo})"
         return repo_label
 
