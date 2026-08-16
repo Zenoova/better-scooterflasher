@@ -1,0 +1,28 @@
+model_id: ninebot-t15
+name: "Ninebot T15"
+versions:
+  - kind: ble
+    version: "1.1.3"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/t15/BLE/1.1.3.bin
+    sha256: "9fbb30b29021a200cedc668565c00d8b7691a2defb7e193debf052bdc709bf1d"
+  - kind: ble
+    version: "1.1.4"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/t15/BLE/1.1.4.bin
+    sha256: "01e16f8f7ab00db90856513bb0ec9d959d5af825a10774ee554e5c3120e12b76"
+  - kind: bms
+    version: "1.1.7"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/t15/BMS/1.1.7.bin
+    sha256: "22869738707e682e81349dc3ad1e0d41777fa65e72475a77185c490315e0f75a"
+  - kind: drv
+    version: "1.1.6"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/t15/DRV/1.1.6.bin
+    sha256: "51cafc2a549854833fbc74de6a1fdbad48d2af639a1d4a4f9fe518586d3dcb82"
+  - kind: drv
+    version: "1.1.7"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/t15/DRV/1.1.7.bin
+    sha256: "a4d8a952b5c67b7f3a499b10cd0a4587b0b4457f3cfd91551d1e1bbacbca3336"
