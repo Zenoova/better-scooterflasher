@@ -1,0 +1,63 @@
+model_id: xiaomi-pro-2
+name: "Xiaomi Mi Electric Scooter Pro 2"
+versions:
+  - kind: ble
+    version: "1.2.9"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/pro2/BLE/1.2.9.bin
+    sha256: "3675ae0d4667bc956276cf9dcc386625753f68cc600aa761e227ffa7396337d7"
+  - kind: ble
+    version: "1.3.2"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/pro2/BLE/1.3.2.bin
+    sha256: "714e8db75569353aa6dfd516b1a96b749562f6ea918b741ffe1ed1d0c4f527a1"
+  - kind: ble
+    version: "1.3.4"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/pro2/BLE/1.3.4.bin
+    sha256: "d38c09909a585546cb2e4928f8e2750cb3cd4f12397aeeea2add6bdc4e68f99e"
+  - kind: ble
+    version: "1.3.6"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/pro2/BLE/1.3.6.bin
+    sha256: "94d10fecd0bc0378ea6865d3b6927e76762634747f05f2ce66c5f129e8e5612b"
+  - kind: bms
+    version: "1.2.8"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/pro2/BMS/1.2.8.bin
+    sha256: "f7b386f16ab2fe9d963b3ba4866f492997c95154b2b8f3b738dd4f70554246e8"
+  - kind: bms
+    version: "1.4.1"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/pro2/BMS/1.4.1.bin
+    sha256: "9264a96fb2bd87e5294d5eccccea30f89dc042f888c9ed0eb89deef5ef1016b4"
+  - kind: drv
+    version: "2.2.3"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/pro2/DRV/2.2.3.bin
+    sha256: "0aa11665787bfb4c3ca484a07b6bdc0d1a1aba04505ba5645fe1c5a77dbb3613"
+  - kind: drv
+    version: "2.2.4"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/pro2/DRV/2.2.4.bin
+    sha256: "1293f39788d6dd9835e2ea18908046a53ee164fd60e69b7afdcea7756208880b"
+  - kind: drv
+    version: "2.3.6"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/pro2/DRV/2.3.6.bin
+    sha256: "b7d5dfbe72b91eb4331cfc710a78da1cefd1e853d9561153effceb317dfca481"
+  - kind: drv
+    version: "2.4.7"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/pro2/DRV/2.4.7.bin
+    sha256: "710210ec519938458f5b334b954394a6f52b1090d34099a74ea7a49af0e3f2b1"
+  - kind: drv
+    version: "2.5.2"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/pro2/DRV/2.5.2.bin
+    sha256: "8ae6d1a1a5b35ee69bb07e1784cc6ed2dd5c8bfc1b313022f91887a190185985"
+  - kind: drv
+    version: "2.5.2-downgrade"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/pro2/DRV/2.5.2%20%28Downgrade%29.bin
+    sha256: "f94fff042ff6389a288738ee1b6f958e110d697463504b5b8f829bf0e88a1862"
