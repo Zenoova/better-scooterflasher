@@ -87,6 +87,11 @@ behavioral diff against V1). Everything below is `experimental`, not
   by wildcarding OpenOCD's CPU-tap-ID check on the stock `stm32f1x.cfg`
   target script — no non-stock OpenOCD scripts vendored, unlike V1's
   per-vendor config files. Defaults off; see `docs/migration-from-v1.md`.
+- UID extraction: `--extract-uid` on `flash` (CLI, and its GUI Plan &
+  Flash checkbox, and the wizard's equivalent prompt) reads the target
+  MCU's factory-programmed unique ID and embeds it in the userdata being
+  written, the same as V1's `--extract-uid`. Gated behind its own
+  confirmation token (`uid_extraction`); STM32F1 only.
 
 ### Fixed
 
@@ -97,3 +102,7 @@ behavioral diff against V1). Everything below is `experimental`, not
   registry-defined format (already modeled, never enforced) and a
   requested mileage against V1's 0–30000km sanity bound before either is
   written.
+- The userdata patch (serial/activation/mileage/UID) no longer treats
+  backed-up content from a blank/erased region as real existing userdata
+  to preserve — it's now checked for the ESC magic bytes first, falling
+  back to a blank block otherwise.
