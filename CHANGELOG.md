@@ -78,3 +78,22 @@ behavioral diff against V1). Everything below is `experimental`, not
   UI thread with live per-stage progress, using `FlashOperation`'s
   existing optional `on_stage` callback rather than a GUI-specific
   variant of the state machine.
+- `probe` (CLI and GUI) now reads and displays a connected ESC's live
+  userdata — serial number, total mileage, activation state, UID — the
+  same information V1's `parse_userdata_esc_ram` showed, read directly
+  from the target's `userdata` region instead of a separate RAM dump.
+- Clone-MCU flashing: `--clone-chip` (CLI) / the "Clone chip" sidebar
+  checkbox (GUI) let a GD32/AT32-equipped ESC be identified and flashed
+  by wildcarding OpenOCD's CPU-tap-ID check on the stock `stm32f1x.cfg`
+  target script — no non-stock OpenOCD scripts vendored, unlike V1's
+  per-vendor config files. Defaults off; see `docs/migration-from-v1.md`.
+
+### Fixed
+
+- `FlashOptions.serial_number`/`.activation`/`.mileage_km` are now
+  actually applied to the userdata region during a flash — previously
+  accepted, confirmation-token-gated, and silently no-op.
+- A requested serial number is now validated against its profile's
+  registry-defined format (already modeled, never enforced) and a
+  requested mileage against V1's 0–30000km sanity bound before either is
+  written.
