@@ -31,6 +31,13 @@ Requires Python 3.11+ and, for on-hardware operations, a system install of
 pip install -e ".[dev]"
 ```
 
+For the desktop GUI, add the `gui` extra (PySide6):
+
+```console
+pip install -e ".[gui]"
+scooterflasher-gui
+```
+
 ## Quick start
 
 ```console
@@ -62,6 +69,18 @@ Firmware pickers search the bundled catalog (see
 [`docs/firmware-catalogs.md`](docs/firmware-catalogs.md)) for the current
 model's `drv`/`ble` firmware by version and mirror — picking one downloads
 it on the spot, same as an explicit `catalogs download`.
+
+### Desktop GUI
+
+`scooterflasher-gui` (installed with the `gui` extra) opens a PySide6
+window covering the same workflow as the CLI: a persistent sidebar for
+device/target/adapter selection next to Doctor, Probe, Catalog, Backup,
+Plan & Flash, Verify, and Restore tabs. It calls the exact same
+`flashops`/`registry`/`catalog`/`backend` services as the CLI — no
+safety logic (confirmations, backup-before-write, verification) is
+duplicated or bypassed for the GUI; see
+[`docs/architecture.md`](docs/architecture.md) for how the layering
+enforces that.
 
 ## Documentation
 

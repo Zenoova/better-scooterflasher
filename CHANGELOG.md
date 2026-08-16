@@ -65,3 +65,16 @@ behavioral diff against V1). Everything below is `experimental`, not
 - Documentation: architecture, device-profile schema, adapter wiring,
   firmware-catalog trust model, backup/recovery procedures, testing guide,
   migration notes, and support matrix.
+- Desktop GUI (`scooterflasher-gui`, installed via the `gui` extra):
+  a PySide6 app covering the full workflow — a persistent sidebar for
+  device/target/adapter selection next to Doctor, Probe, Catalog, Backup,
+  Plan & Flash, Verify, and Restore tabs, all sharing one `AppState`. It
+  is a peer of the CLI, not a layer on top of it: both call straight into
+  `flashops`/`registry`/`catalog`/`backend`, and Plan & Flash/Restore
+  drive the exact same `build_plan()`/`FlashOperation` state machine the
+  CLI's `flash`/`restore` commands do, requiring every confirmation token
+  the plan asks for before running. Hardware/network operations
+  (probe, backup, catalog download, verify, flash, restore) run off the
+  UI thread with live per-stage progress, using `FlashOperation`'s
+  existing optional `on_stage` callback rather than a GUI-specific
+  variant of the state machine.
