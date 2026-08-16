@@ -1,31 +1,43 @@
-"""Read and decode a target's persisted ESC userdata (serial number,
-total mileage, activation state, UID) from a connected device.
+"""Read a target's persisted ESC userdata (serial number, total mileage,
+activation state, UID) from a connected device, and build a WriteRequest
+that patches serial/mileage/activation changes into an existing (or
+blank) userdata blob.
 
-V1 did this from a full RAM dump (``parse_userdata_esc_ram``); V2 reads
-the same information straight out of the target's ``userdata`` region
-instead, since that region already holds exactly the persisted blob
-``userdata.esc`` decodes. Reuses ``profile.serial_number_rule`` - already
-the single source of truth for *where* the serial number lives, shared
-with the write path - so the field offsets are never duplicated here.
+V1 read this from a full RAM dump (``parse_userdata_esc_ram``) and wrote
+it by always regenerating the block from scratch
+(``generate_userdata_esc``, discarding anything it didn't itself set).
+V2 reads the same information straight out of the target's ``userdata``
+region, and *preserves* every field a patch doesn't touch rather than
+regenerating - ``userdata.esc.serialize()`` only overwrites the fields
+it's given. Both directions share ``profile.serial_number_rule`` as the
+single source of truth for *where* these fields live, so read and write
+never disagree about offsets.
 """
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
 from scooterflasher.backend.base import ProgrammingBackend
-from scooterflasher.domain.models import ScooterProfile, Target
+from scooterflasher.domain.models import MemoryRegion, ScooterProfile, SerialNumberRule, Target
+from scooterflasher.flashops.plan import WriteRequest
 from scooterflasher.userdata import esc
 from scooterflasher.userdata.errors import UserDataError
 
 
 class UserDataUnavailableError(Exception):
-    """The current target has no readable ESC userdata: no
+    """The current target has no accessible ESC userdata: no
     serial_number_rule for it, a region size that doesn't match the ESC
     layout, or a decode failure (missing magic, truncated data, etc.)."""
 
 
-def read_esc_userdata(
-    backend: ProgrammingBackend, profile: ScooterProfile, target: Target
-) -> esc.EscUserData:
+@dataclass(frozen=True)
+class _ResolvedRule:
+    rule: SerialNumberRule
+    region: MemoryRegion
+
+
+def _resolve_esc_userdata_region(profile: ScooterProfile, target: Target) -> _ResolvedRule:
     rule = profile.serial_number_rule
     if rule is None or rule.target_id != target.id:
         raise UserDataUnavailableError(
@@ -46,8 +58,49 @@ def read_esc_userdata(
             f"region {rule.region!r} is {region.length} bytes, not the "
             f"{esc.USERDATA_LENGTH}-byte layout userdata.esc understands"
         )
-    blob = backend.read_memory(target, region)
+    return _ResolvedRule(rule=rule, region=region)
+
+
+def read_esc_userdata(
+    backend: ProgrammingBackend, profile: ScooterProfile, target: Target
+) -> esc.EscUserData:
+    resolved = _resolve_esc_userdata_region(profile, target)
+    blob = backend.read_memory(target, resolved.region)
     try:
-        return esc.parse(blob, sn_offset=rule.offset, sn_length=rule.length)
+        return esc.parse(blob, sn_offset=resolved.rule.offset, sn_length=resolved.rule.length)
     except UserDataError as exc:
         raise UserDataUnavailableError(str(exc)) from exc
+
+
+def build_esc_userdata_patch(
+    profile: ScooterProfile,
+    target: Target,
+    *,
+    base: bytes,
+    serial: str | None,
+    mileage_km: float | None,
+    activated: bool | None,
+) -> WriteRequest:
+    """Return a WriteRequest patching ``base`` (an existing 1023-byte ESC
+    userdata blob, or ``userdata.esc.create_blank()`` when there's
+    nothing to preserve) with the given field changes. Every byte of
+    ``base`` outside the changed fields is preserved unchanged.
+    """
+    resolved = _resolve_esc_userdata_region(profile, target)
+    try:
+        patched = esc.serialize(
+            base,
+            sn_offset=resolved.rule.offset,
+            sn_length=resolved.rule.length,
+            serial=serial,
+            mileage_km=mileage_km,
+            activated=activated,
+        )
+    except UserDataError as exc:
+        raise UserDataUnavailableError(str(exc)) from exc
+
+    return WriteRequest(
+        region_name=resolved.rule.region,
+        data=patched,
+        artifact_id="userdata-patch",
+    )

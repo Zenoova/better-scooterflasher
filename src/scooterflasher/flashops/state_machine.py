@@ -5,6 +5,12 @@ necessary, erase, write, verify, restore/preserve user data, reset, report.
 Any stage failure stops the operation immediately (fail closed) and is
 recorded in the returned report; nothing after a failed stage runs.
 
+The plan stage also folds any requested serial_number/activation/
+mileage_km change into a real WriteRequest for the userdata region (see
+_apply_userdata_patch) - build_plan() itself can't do this, since
+preserving whatever userdata already exists requires reading it, and
+build_plan() has no hardware access by design.
+
 The optional ``on_stage`` callback (called once when a stage starts and
 once when it finishes) exists for callers that need live progress -
 namely the GUI - without changing the synchronous, single-return-value
@@ -15,6 +21,7 @@ from __future__ import annotations
 
 import hashlib
 from collections.abc import Callable
+from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import TypeVar
@@ -26,6 +33,8 @@ from scooterflasher.domain.models import ScooterProfile, Target
 from scooterflasher.flashops.backup import write_backup
 from scooterflasher.flashops.plan import FlashOptions, FlashPlan
 from scooterflasher.flashops.report import OperationReport, StageResult
+from scooterflasher.flashops.userdata_read import build_esc_userdata_patch
+from scooterflasher.userdata import esc
 
 _T = TypeVar("_T")
 
@@ -175,8 +184,74 @@ class FlashOperation:
 
     def _plan_stage(self) -> None:
         # The plan itself was already computed by build_plan(); this stage
-        # exists so it appears in the report timeline like every other step.
-        self._run_stage(OperationStage.PLAN, lambda: None)
+        # appears in the report timeline like every other step, and is also
+        # where a requested serial/activation/mileage change gets turned
+        # into a real userdata WriteRequest - build_plan() can't do this
+        # itself, since it has no hardware access to read the existing
+        # userdata to preserve (see _apply_userdata_patch's docstring).
+        self._run_stage(OperationStage.PLAN, self._apply_userdata_patch)
+
+    def _apply_userdata_patch(self) -> None:
+        """Fold options.serial_number/activation/mileage_km into a real
+        WriteRequest for the userdata region, preserving every other byte
+        of whatever userdata already exists.
+
+        This can't happen in build_plan() (a pure, hardware-free preview):
+        preserving the *existing* userdata requires reading it, which
+        needs a backend. Base content, in priority order: an explicit
+        --write/--artifact already targeting the same region (patched on
+        top of, so a fully custom blob can still have one field tweaked),
+        then this operation's own pre-write backup of that region, then -
+        only if neither is available - a blank block (matching what V1
+        always did). Because the exact bytes aren't known until here, the
+        plan preview shown before confirming doesn't reflect them; a
+        warning is recorded in the report to make that visible after the
+        fact too.
+        """
+        wants_userdata_change = (
+            self.options.serial_number is not None
+            or self.options.activation is not None
+            or self.options.mileage_km is not None
+        )
+        if not wants_userdata_change:
+            return
+
+        rule = self.profile.serial_number_rule
+        existing_write = (
+            next((w for w in self.options.writes if w.region_name == rule.region), None)
+            if rule is not None
+            else None
+        )
+        if existing_write is not None:
+            base = existing_write.data
+        elif rule is not None and rule.region in self._backup_region_data:
+            base = self._backup_region_data[rule.region]
+        else:
+            base = esc.create_blank()
+            if rule is not None:
+                self.report.warnings.append(
+                    "no existing userdata available to preserve (backup was "
+                    "skipped or the region was unreadable) - the serial/"
+                    "activation/mileage patch starts from a blank block"
+                )
+
+        patch_write = build_esc_userdata_patch(
+            self.profile,
+            self.target,
+            base=base,
+            serial=self.options.serial_number,
+            mileage_km=self.options.mileage_km,
+            activated=self.options.activation,
+        )
+        other_writes = tuple(
+            w for w in self.options.writes if w.region_name != patch_write.region_name
+        )
+        self.options = replace(self.options, writes=(*other_writes, patch_write))
+        self.report.warnings.append(
+            "userdata (serial/activation/mileage) patch was computed from live "
+            "device content at execution time; the plan preview shown before "
+            "confirming does not reflect its exact bytes"
+        )
 
     def _confirm(self, required_confirmations: list[str]) -> None:
         def _do() -> None:
