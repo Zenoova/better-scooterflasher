@@ -54,5 +54,29 @@ versions:
   downloaded file that doesn't match is rejected and the next URL is
   tried instead of ever being written to the flash cache.
 - One `(kind, version)` pair may not repeat within a model's file.
+- A 4th dotted version component seen on some BMS builds (e.g.
+  `1.7.5.3`) isn't a real semver level; it's kept as build metadata
+  (`1.7.5+3`) rather than dropped or misrepresented as a patch version.
 
-Currently empty — no firmware has been added to this catalog yet.
+## Current contents
+
+Populated from [scooterhacking/firmware](https://github.com/scooterhacking/firmware)
+(no license file in that repository as of import; treat provenance as
+"reverse-engineered/community-sourced, not vendor-issued" the same way
+docs/migration-from-v1.md treats V1's bundled binaries). Every `sha256`
+here was computed locally from the actual downloaded bytes at import
+time, not copied from anywhere. `bms`/`ble` entries exist for some models
+(e.g. `ninebot-g2`) that don't have a matching registry target for that
+kind — the data is real and cataloged, but `--artifact`/the wizard can't
+resolve it to a flashable region until that target exists.
+
+13 models currently covered: `xiaomi-m365`, `xiaomi-m365-pro`,
+`xiaomi-pro-2`, `xiaomi-1s`, `xiaomi-essential`, `xiaomi-mi3`,
+`ninebot-max`, `ninebot-es4x`, `ninebot-esx-e`, `ninebot-t15`,
+`ninebot-g2`, `ninebot-f-series`, `ninebot-f2`. Not covered because
+scooterhacking/firmware has no folder for them: `ninebot-f2-plus`,
+`ninebot-f2-pro`, `xiaomi-4-pro`, `xiaomi-4-pro-plus`, `xiaomi-4-pro-max`
+(all `support_status: experimental`/BLE-unsupported registry profiles
+already, per docs/migration-from-v1.md). That upstream repo also has
+`d/d18` and `d/d28` folders for scooters with no ScooterFlasher registry
+profile at all; not imported.

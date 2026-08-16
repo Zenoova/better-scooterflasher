@@ -41,10 +41,15 @@ behavioral diff against V1). Everything below is `experimental`, not
   register a local firmware for reuse. Downloads only ever happen via an
   explicit `catalogs download`, an explicit `--artifact` flag, or an
   explicit pick in the interactive wizard, trying each mirror in order
-  and verifying sha256 when given. Ships empty (V1's bundled binaries
-  have no documented provenance). `catalogs list` shows each mirror as
-  `Github.com (owner/repo)` / `Gitlab.com (owner/repo)` / its capitalized
-  domain.
+  and verifying sha256 when given. Populated with 143 firmware versions
+  across 13 models, imported from
+  [scooterhacking/firmware](https://github.com/scooterhacking/firmware)
+  with every sha256 computed locally from the downloaded bytes at import
+  time (not V1's own bundled binaries, which have no documented
+  provenance — see `catalog/entries/README.md`). `catalogs list` shows
+  each mirror as `Github.com (owner/repo)` / `Gitlab.com (owner/repo)` /
+  its capitalized domain, recognizing raw.githubusercontent.com links as
+  the same repository too.
 - Interactive mode: every hardware command falls back to an arrow-key/
   fuzzy-search picker (InquirerPy) for any flag left unset in a real
   terminal — model, target, adapter (with follow-up prompts for GPIO
