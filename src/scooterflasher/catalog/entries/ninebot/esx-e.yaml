@@ -1,0 +1,73 @@
+model_id: ninebot-esx-e
+name: "Ninebot ES-series (E)"
+versions:
+  - kind: ble
+    version: "2.0.9"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/e/BLE/2.0.9.bin
+    sha256: "6420b3f3b55d6d466adb0fd19c62b6279697c7e01efead53552a4f5dd85922c9"
+  - kind: ble
+    version: "2.1.2"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/e/BLE/2.1.2.bin
+    sha256: "9b676fe4853e1907eba4e5ee4afbeaecb4ce5b949c2e6bed4bb48a588448f8a5"
+  - kind: ble
+    version: "2.1.3"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/e/BLE/2.1.3.bin
+    sha256: "604f0f331875bd727e845065ce294aa720aa75b65d009dde57269e46378bf32c"
+  - kind: bms
+    version: "1.4.9"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/e/BMS/1.4.9.bin
+    sha256: "13d7eda2e6afdb7a9a4634ac7e8bdaf2b428d3a941caa98e12c54f80af3e25a6"
+  - kind: bms
+    version: "1.5.8"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/e/BMS/1.5.8.bin
+    sha256: "b932520127c827f6c31907705d2f2f7e1c0bc030ecccfe8fd086132ca59ca3ba"
+  - kind: bms
+    version: "1.6.0"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/e/BMS/1.6.0.bin
+    sha256: "4b711779d6a8ff7612c439087802070d6ab72d283ff6d4eb87c14eb937005a2e"
+  - kind: drv
+    version: "2.3.9"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/e/DRV/2.3.9.bin
+    sha256: "4cccf86bfac8b5ee5c5d776f2b760bad07dc46e91d99eb8dd11a84d04f7430ab"
+  - kind: drv
+    version: "2.5.0"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/e/DRV/2.5.0.bin
+    sha256: "24c860f80a7e5f99ca0817865b55d3743240610c904abfa0bd57501a751e41da"
+  - kind: drv
+    version: "2.5.5"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/e/DRV/2.5.5.bin
+    sha256: "d83e7826e12eac23a34568afa8b6c571fb772b22bf899150ce6c80a02477a04d"
+  - kind: drv
+    version: "2.6.7"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/e/DRV/2.6.7.bin
+    sha256: "e68ccf635b7459721229b442ecc3499d9a4c8394f111ea0b3659b3d4bbd64e20"
+  - kind: drv
+    version: "2.6.8"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/e/DRV/2.6.8.bin
+    sha256: "31f19e8a267ac53da610bd9b22b2cb6014fb685aa7d3f2d454504c1d4da8101d"
+  - kind: drv
+    version: "2.7.1"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/e/DRV/2.7.1.bin
+    sha256: "aafce32bd4ba73b69b040ababd87d61d8ccf61ea4db8060bdba2e6f7edd9915e"
+  - kind: drv
+    version: "2.7.1-compat"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/e/DRV/2.7.1%20%28Compat%29.bin
+    sha256: "90f6d355c3c279e85f1c5e1a7237efa4a94b51e586314712e34241dba72f28d3"
+  - kind: drv
+    version: "2.7.2-compat"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/e/DRV/2.7.2%20%28Compat%29.bin
+    sha256: "00f5e76885a8518683a779e8a596ac8fc6ff1f3443bad36d36869b220503759c"
