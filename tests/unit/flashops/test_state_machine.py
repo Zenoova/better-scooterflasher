@@ -242,3 +242,55 @@ def test_mass_erase_restores_userdata_from_backup(
     assert report.status == OperationStatus.SUCCEEDED
     restored = backend.read_memory(target, userdata_region)
     assert restored == original_userdata
+
+
+def test_on_stage_callback_fires_start_and_finish_for_every_stage(
+    profile: ScooterProfile, target: Target, tmp_path: Path
+) -> None:
+    events: list[tuple[OperationStage, OperationStatus]] = []
+
+    def on_stage(result) -> None:  # noqa: ANN001
+        events.append((result.stage, result.status))
+
+    options = FlashOptions(
+        writes=(WriteRequest(region_name="firmware", data=b"\x01" * 10, artifact_id="fw-1"),)
+    )
+    plan = build_plan(profile, target, options)
+    op = FlashOperation(
+        FakeBackend(),
+        profile,
+        target,
+        plan,
+        options,
+        backup_root=tmp_path,
+        confirmed=frozenset({EXPERIMENTAL}),
+        on_stage=on_stage,
+    )
+    op.run()
+
+    # Every stage fires twice: once RUNNING (start), once SUCCEEDED (finish).
+    running = [s for s, status in events if status == OperationStatus.RUNNING]
+    succeeded = [s for s, status in events if status == OperationStatus.SUCCEEDED]
+    assert running == succeeded  # same stages, same order
+    assert OperationStage.DISCOVER in running
+    assert OperationStage.RESET in running
+    assert len(events) == 2 * len(running)
+
+
+def test_on_stage_callback_reports_failure(
+    profile: ScooterProfile, target: Target, tmp_path: Path
+) -> None:
+    events: list[tuple[OperationStage, OperationStatus]] = []
+
+    def on_stage(result) -> None:  # noqa: ANN001
+        events.append((result.stage, result.status))
+
+    op = _operation(
+        profile, target, tmp_path, backend=FakeBackend(connected=False), confirmed=frozenset()
+    )
+    op.on_stage = on_stage
+
+    with pytest.raises(FlashOperationFailed):
+        op.run()
+
+    assert events[-1] == (OperationStage.DISCOVER, OperationStatus.FAILED)

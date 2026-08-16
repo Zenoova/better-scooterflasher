@@ -4,6 +4,11 @@ Stage order: discover, identify, validate, backup, plan, confirm, unlock if
 necessary, erase, write, verify, restore/preserve user data, reset, report.
 Any stage failure stops the operation immediately (fail closed) and is
 recorded in the returned report; nothing after a failed stage runs.
+
+The optional ``on_stage`` callback (called once when a stage starts and
+once when it finishes) exists for callers that need live progress -
+namely the GUI - without changing the synchronous, single-return-value
+contract every other caller (the CLI, tests) already relies on.
 """
 
 from __future__ import annotations
@@ -20,7 +25,7 @@ from scooterflasher.domain.enums import OperationStage, OperationStatus, RegionK
 from scooterflasher.domain.models import ScooterProfile, Target
 from scooterflasher.flashops.backup import write_backup
 from scooterflasher.flashops.plan import FlashOptions, FlashPlan
-from scooterflasher.flashops.report import OperationReport
+from scooterflasher.flashops.report import OperationReport, StageResult
 
 _T = TypeVar("_T")
 
@@ -55,6 +60,7 @@ class FlashOperation:
         *,
         backup_root: Path,
         confirmed: frozenset[str] = frozenset(),
+        on_stage: Callable[[StageResult], None] | None = None,
     ) -> None:
         self.backend = backend
         self.profile = profile
@@ -63,6 +69,7 @@ class FlashOperation:
         self.options = options
         self.backup_root = backup_root
         self.confirmed = confirmed
+        self.on_stage = on_stage
         self.report = OperationReport(model_id=profile.model_id, target_id=target.id)
         self._backup_region_data: dict[str, bytes] = {}
 
@@ -89,6 +96,8 @@ class FlashOperation:
 
     def _run_stage(self, stage: OperationStage, fn: Callable[[], _T]) -> _T:
         result = self.report.start_stage(stage)
+        if self.on_stage is not None:
+            self.on_stage(result)  # stage started
         try:
             value = fn()
         except Exception as exc:
@@ -100,6 +109,8 @@ class FlashOperation:
             return value
         finally:
             result.finished_at = datetime.now(UTC)
+            if self.on_stage is not None:
+                self.on_stage(result)  # stage finished (success or failure)
 
     def _discover(self) -> None:
         def _do() -> None:
