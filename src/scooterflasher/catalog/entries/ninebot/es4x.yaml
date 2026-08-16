@@ -1,0 +1,98 @@
+model_id: ninebot-es4x
+name: "Ninebot ES4/ESX"
+versions:
+  - kind: ble
+    version: "1.0.6"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/esx/BLE/1.0.6.bin
+    sha256: "7b74a6d902ec47326edfb8928892f6cd91f71d6c0e083ed9a793f8a5b423de28"
+  - kind: ble
+    version: "1.0.7"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/esx/BLE/1.0.7.bin
+    sha256: "f1ea6d57a1c0a332f8271eb59ea2613c7c4461aeafe9796d97136ecdc04e9f76"
+  - kind: ble
+    version: "1.0.9"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/esx/BLE/1.0.9.bin
+    sha256: "329b41e6414f11f3dcb6bbe61227c01c3df4d525dddffaa6fd132194e1d7347d"
+  - kind: ble
+    version: "1.1.0"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/esx/BLE/1.1.0.bin
+    sha256: "078dc4c381b684fd6b1ff2b44063a5c91194dc54103c3d02b8b27a1d04ce402b"
+  - kind: bms
+    version: "1.2.2"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/esx/BMS/1.2.2.bin
+    sha256: "c93068b60f478779e0fabec0095a054cc3b8bc0e3d60eab9fc4e2c24877ca06e"
+  - kind: bms
+    version: "1.3.6"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/esx/BMS/1.3.6.bin
+    sha256: "a1bbbbe05b396b39e975a007c3dcdf0ec10057bbf8c9dfa71367937059b9218b"
+  - kind: bms
+    version: "1.4.1"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/esx/BMS/1.4.1.bin
+    sha256: "993846386b1c1157666749668c779e7af75fbeb621b363e55ae6ec3d5bc2b25f"
+  - kind: bms
+    version: "1.4.6"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/esx/BMS/1.4.6.bin
+    sha256: "732619c9b225c25d62d8dd898611e00dfceac616e95838a740893a89d34662df"
+  - kind: bms
+    version: "1.4.9"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/esx/BMS/1.4.9.bin
+    sha256: "13d7eda2e6afdb7a9a4634ac7e8bdaf2b428d3a941caa98e12c54f80af3e25a6"
+  - kind: bms
+    version: "1.5.8"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/esx/BMS/1.5.8.bin
+    sha256: "b932520127c827f6c31907705d2f2f7e1c0bc030ecccfe8fd086132ca59ca3ba"
+  - kind: bms
+    version: "1.6.0"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/esx/BMS/1.6.0.bin
+    sha256: "4b711779d6a8ff7612c439087802070d6ab72d283ff6d4eb87c14eb937005a2e"
+  - kind: drv
+    version: "1.2.0"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/esx/DRV/1.2.0.bin
+    sha256: "a5cca9404271bfbefc8d2bda90aeff8949e13583a6af7aff83d5bf19ab012445"
+  - kind: drv
+    version: "1.3.3"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/esx/DRV/1.3.3.bin
+    sha256: "1d125d3351c7e7ee9d5d67144cc3f45168c96574b49105a91a4b8c02f0fd1c57"
+  - kind: drv
+    version: "1.3.9"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/esx/DRV/1.3.9.bin
+    sha256: "760e0a346cc8351b60f29f3830e1a27ea59971fdcab50da28c53c08d7a6e4e1b"
+  - kind: drv
+    version: "1.4.7"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/esx/DRV/1.4.7.bin
+    sha256: "64115a222a899856ae0bb4f2e3c216f76ce547f00b222bc07a04054dd91d7546"
+  - kind: drv
+    version: "1.5.0"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/esx/DRV/1.5.0.bin
+    sha256: "70916839381d1c9b7d9338224e59c9416575c0694b9ebe51898b4c2fb93e5b5e"
+  - kind: drv
+    version: "1.5.1"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/esx/DRV/1.5.1.bin
+    sha256: "0180541ed82562ab2ec0dc14a85ac6807a83d0467d1dc3b4d6f1fa58ed10124d"
+  - kind: drv
+    version: "1.6.2"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/esx/DRV/1.6.2.bin
+    sha256: "534aaf2acf50d8666bcfe432e16cea1a8f82559e56382139ba42342e09ac960d"
+  - kind: drv
+    version: "1.6.4"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/esx/DRV/1.6.4.bin
+    sha256: "616a41454395468a0dd3521f13156da2246c3b2f7371ea03ef9610391a4aac78"
