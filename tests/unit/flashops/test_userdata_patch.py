@@ -213,6 +213,30 @@ def test_skip_backup_with_no_existing_write_falls_back_to_blank_with_warning(
     assert any("blank block" in w for w in report.warnings)
 
 
+def test_backup_of_blank_memory_falls_back_to_blank_rather_than_garbage(tmp_path: Path) -> None:
+    # backup() reads every region unconditionally, including a never-
+    # written/erased one - that captured content has no ESC magic and
+    # must not be mistaken for "existing userdata to preserve".
+    target = _target()
+    profile = _profile(target, rule=_rule(target))
+    backend = FakeBackend()  # never written: default 0xFF-filled, no magic
+
+    options = FlashOptions(serial_number="FRESH000000001")  # skip_backup NOT set: backup runs
+    report = _run(
+        profile,
+        target,
+        backend,
+        options,
+        tmp_path,
+        frozenset({EXPERIMENTAL, "serial_number_change"}),
+    )
+
+    assert report.status == OperationStatus.SUCCEEDED
+    result = _read_userdata(backend, target)
+    assert result.serial == "FRESH000000001"
+    assert any("blank block" in w for w in report.warnings)
+
+
 def test_userdata_change_without_a_serial_number_rule_fails_clearly(tmp_path: Path) -> None:
     target = _target()
     profile = _profile(target, rule=None)

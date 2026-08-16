@@ -225,17 +225,24 @@ class FlashOperation:
             if rule is not None
             else None
         )
+        backed_up = self._backup_region_data.get(rule.region) if rule is not None else None
         if existing_write is not None:
             base = existing_write.data
-        elif rule is not None and rule.region in self._backup_region_data:
-            base = self._backup_region_data[rule.region]
+        elif backed_up is not None and backed_up[: len(esc.MAGIC)] == esc.MAGIC:
+            # A backup ran and read *something*, but that something is only
+            # usable as a base if it's actually a recognizable ESC blob -
+            # backup() captures every region unconditionally, including a
+            # blank/erased one, which has no magic and would otherwise be
+            # silently treated as "existing userdata to preserve".
+            base = backed_up
         else:
             base = esc.create_blank()
             if rule is not None:
                 self.report.warnings.append(
                     "no existing userdata available to preserve (backup was "
-                    "skipped or the region was unreadable) - the serial/"
-                    "activation/mileage/uid patch starts from a blank block"
+                    "skipped, the region was unreadable, or its content has "
+                    "no recognized magic) - the serial/activation/mileage/uid "
+                    "patch starts from a blank block"
                 )
 
         uid = read_stm32_uid(self.backend, self.target) if self.options.extract_uid else None

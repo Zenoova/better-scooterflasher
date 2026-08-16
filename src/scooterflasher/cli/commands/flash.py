@@ -44,6 +44,14 @@ from scooterflasher.registry.loader import DeviceRegistry
 )
 @click.option("--mileage-km", type=float, default=None, help="New odometer value, in km.")
 @click.option(
+    "--extract-uid",
+    is_flag=True,
+    help=(
+        "Read the target's factory-programmed unique ID (STM32F1 only) and "
+        "embed it in the userdata being written."
+    ),
+)
+@click.option(
     "--force-hardware-mismatch",
     is_flag=True,
     help="Proceed even if the detected chip doesn't match the profile.",
@@ -77,6 +85,7 @@ def flash(
     serial_number: str | None,
     activation: str | None,
     mileage_km: float | None,
+    extract_uid: bool,
     force_hardware_mismatch: bool,
     confirmations: tuple[str, ...],
 ) -> None:
@@ -102,6 +111,7 @@ def flash(
             serial_number=serial_number,
             activation=(activation == "true") if activation is not None else None,
             mileage_km=mileage_km,
+            extract_uid=extract_uid,
         )
 
     try:

@@ -190,12 +190,12 @@ def test_pick_backup_dir_raises_when_none_found(tmp_path: Path) -> None:
         _wizard.pick_backup_dir(tmp_path / "does-not-exist")
 
 
-def _target(target_id: str = "xiaomi-m365-esc") -> Target:
+def _target(target_id: str = "xiaomi-m365-esc", family: str = "Test") -> Target:
     return Target(
         id=target_id,
         mcu=MCUVariant(
             name="Test",
-            family="Test",
+            family=family,
             core="Cortex-M0",
             flash_size_bytes=65536,
             ram_size_bytes=8192,
@@ -291,3 +291,42 @@ def test_pick_flash_options_mass_erase_only(monkeypatch) -> None:
     assert options.mass_erase is True
     assert options.writes == ()
     catalog_service.load_all.assert_not_called()
+
+
+def test_pick_flash_options_prompts_for_extract_uid_on_stm32f1(monkeypatch) -> None:
+    catalog_service = MagicMock()
+    stm32_target = _target(family="STM32F1")
+    with (
+        patch.object(
+            _wizard,
+            "pick_bool",
+            # mass_erase, skip_backup, extract_uid, force
+            side_effect=[False, False, True, False],
+        ),
+        patch.object(_wizard, "pick_optional_text", return_value=None),
+        patch.object(_wizard, "pick_optional_bool_choice", return_value=None),
+        patch.object(_wizard, "pick_optional_float", return_value=None),
+        patch.object(_wizard, "pick_firmware_writes", return_value=()),
+    ):
+        options = _wizard.pick_flash_options(catalog_service, "xiaomi-m365", stm32_target)
+
+    assert options.extract_uid is True
+
+
+def test_pick_flash_options_does_not_prompt_for_extract_uid_on_non_stm32f1(monkeypatch) -> None:
+    catalog_service = MagicMock()
+    with (
+        patch.object(
+            _wizard,
+            "pick_bool",
+            # mass_erase, skip_backup, force - no extract_uid prompt for this family
+            side_effect=[False, False, False],
+        ),
+        patch.object(_wizard, "pick_optional_text", return_value=None),
+        patch.object(_wizard, "pick_optional_bool_choice", return_value=None),
+        patch.object(_wizard, "pick_optional_float", return_value=None),
+        patch.object(_wizard, "pick_firmware_writes", return_value=()),
+    ):
+        options = _wizard.pick_flash_options(catalog_service, "xiaomi-m365", _target())
+
+    assert options.extract_uid is False

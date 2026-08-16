@@ -37,6 +37,7 @@ _CONFIRMATION_DESCRIPTIONS: dict[str, str] = {
     "serial_number_change": "Change the serial number.",
     "activation_state_change": "Change the activation state.",
     "mileage_change": "Change the odometer value.",
+    "uid_extraction": "Read the chip's factory unique ID and embed it in the userdata.",
     "forced_hardware_mismatch": "Proceed even though the detected chip doesn't match the profile.",
     "unlock_protected_target": "Unlock a protected target — this can erase its data.",
 }
@@ -280,6 +281,12 @@ def pick_flash_options(
     serial_number = pick_optional_text("New serial number (blank = don't change):")
     activation = pick_optional_bool_choice("Change activation state?")
     mileage_km = pick_optional_float("New odometer value in km (blank = don't change):")
+    # Only STM32F1 ESC targets have a factory UID register V2 knows how to
+    # read (see flashops/userdata_read.py); no point asking for a BLE/
+    # other-family target where it can only fail.
+    extract_uid = target.mcu.family == "STM32F1" and pick_bool(
+        "Extract the chip's factory UID into the userdata?", default=False
+    )
     force_mismatch = pick_bool("Force past a hardware-mismatch error if one occurs?", default=False)
     return FlashOptions(
         writes=writes,
@@ -289,6 +296,7 @@ def pick_flash_options(
         serial_number=serial_number,
         activation=activation,
         mileage_km=mileage_km,
+        extract_uid=extract_uid,
     )
 
 
