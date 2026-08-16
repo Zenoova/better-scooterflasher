@@ -1,0 +1,4 @@
+{
+  "_note": "The builtin trusted catalog intentionally ships with zero firmware artifacts. ScooterFlasher V1's bootloader/firmware binaries have no documented upstream source, version, or license per binary, so V2 does not redistribute them (see docs/firmware-catalogs.md and docs/migration-from-v1.md). Add a local or remote catalog source to use real firmware artifacts.",
+  "artifacts": []
+}
