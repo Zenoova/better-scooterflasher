@@ -36,8 +36,8 @@ SN_LENGTH = 14
 
 def _mcu() -> MCUVariant:
     return MCUVariant(
-        name="TestMCU",
-        family="Test",
+        name="STM32F103",
+        family="STM32F1",
         core="Cortex-M3",
         flash_size_bytes=131072,
         ram_size_bytes=8192,
@@ -295,3 +295,52 @@ def test_mass_erase_with_userdata_change_keeps_the_patch_not_the_backup(tmp_path
     # _restore_user_data() must not have overwritten this with the
     # pre-erase backup, since the patch already wrote this region.
     assert result.serial == "AFTERERASE0001"
+
+
+def test_extract_uid_reads_factory_uid_and_preserves_other_fields(tmp_path: Path) -> None:
+    target = _target()
+    profile = _profile(target, rule=_rule(target))
+    backend = _seeded_backend(target, serial="KEEP0000000001", mileage_km=1.0, activated=True)
+
+    uid_region = MemoryRegion(
+        name="factory-uid", kind=RegionKind.OTHER, start=0x1FFFF7E8, length=12, writable=False
+    )
+    backend.write_memory(target, uid_region, b"\x11" * 12)
+
+    options = FlashOptions(extract_uid=True)
+    report = _run(
+        profile, target, backend, options, tmp_path, frozenset({EXPERIMENTAL, "uid_extraction"})
+    )
+
+    assert report.status == OperationStatus.SUCCEEDED
+    result = _read_userdata(backend, target)
+    assert result.uid == b"\x11" * 12
+    assert result.serial == "KEEP0000000001"
+    assert result.mileage_km == 1.0
+    assert result.activated is True
+
+
+def test_extract_uid_combined_with_serial_change(tmp_path: Path) -> None:
+    target = _target()
+    profile = _profile(target, rule=_rule(target))
+    backend = _seeded_backend(target, serial="OLD00000000001", mileage_km=0.0, activated=False)
+
+    uid_region = MemoryRegion(
+        name="factory-uid", kind=RegionKind.OTHER, start=0x1FFFF7E8, length=12, writable=False
+    )
+    backend.write_memory(target, uid_region, b"\x22" * 12)
+
+    options = FlashOptions(extract_uid=True, serial_number="NEW12345678901")
+    report = _run(
+        profile,
+        target,
+        backend,
+        options,
+        tmp_path,
+        frozenset({EXPERIMENTAL, "uid_extraction", "serial_number_change"}),
+    )
+
+    assert report.status == OperationStatus.SUCCEEDED
+    result = _read_userdata(backend, target)
+    assert result.uid == b"\x22" * 12
+    assert result.serial == "NEW12345678901"

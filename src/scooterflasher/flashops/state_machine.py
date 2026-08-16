@@ -6,10 +6,11 @@ Any stage failure stops the operation immediately (fail closed) and is
 recorded in the returned report; nothing after a failed stage runs.
 
 The plan stage also folds any requested serial_number/activation/
-mileage_km change into a real WriteRequest for the userdata region (see
-_apply_userdata_patch) - build_plan() itself can't do this, since
-preserving whatever userdata already exists requires reading it, and
-build_plan() has no hardware access by design.
+mileage_km/extract_uid change into a real WriteRequest for the userdata
+region (see _apply_userdata_patch) - build_plan() itself can't do this,
+since preserving whatever userdata already exists (and, for extract_uid,
+reading the MCU's factory UID register) requires hardware access, which
+build_plan() deliberately has none of.
 
 The optional ``on_stage`` callback (called once when a stage starts and
 once when it finishes) exists for callers that need live progress -
@@ -33,7 +34,7 @@ from scooterflasher.domain.models import ScooterProfile, Target
 from scooterflasher.flashops.backup import write_backup
 from scooterflasher.flashops.plan import FlashOptions, FlashPlan
 from scooterflasher.flashops.report import OperationReport, StageResult
-from scooterflasher.flashops.userdata_read import build_esc_userdata_patch
+from scooterflasher.flashops.userdata_read import build_esc_userdata_patch, read_stm32_uid
 from scooterflasher.userdata import esc
 
 _T = TypeVar("_T")
@@ -192,13 +193,14 @@ class FlashOperation:
         self._run_stage(OperationStage.PLAN, self._apply_userdata_patch)
 
     def _apply_userdata_patch(self) -> None:
-        """Fold options.serial_number/activation/mileage_km into a real
-        WriteRequest for the userdata region, preserving every other byte
-        of whatever userdata already exists.
+        """Fold options.serial_number/activation/mileage_km/extract_uid
+        into a real WriteRequest for the userdata region, preserving
+        every other byte of whatever userdata already exists.
 
         This can't happen in build_plan() (a pure, hardware-free preview):
-        preserving the *existing* userdata requires reading it, which
-        needs a backend. Base content, in priority order: an explicit
+        preserving the *existing* userdata requires reading it, and
+        extract_uid requires reading the MCU's factory UID register -
+        both need a backend. Base content, in priority order: an explicit
         --write/--artifact already targeting the same region (patched on
         top of, so a fully custom blob can still have one field tweaked),
         then this operation's own pre-write backup of that region, then -
@@ -212,6 +214,7 @@ class FlashOperation:
             self.options.serial_number is not None
             or self.options.activation is not None
             or self.options.mileage_km is not None
+            or self.options.extract_uid
         )
         if not wants_userdata_change:
             return
@@ -232,8 +235,10 @@ class FlashOperation:
                 self.report.warnings.append(
                     "no existing userdata available to preserve (backup was "
                     "skipped or the region was unreadable) - the serial/"
-                    "activation/mileage patch starts from a blank block"
+                    "activation/mileage/uid patch starts from a blank block"
                 )
+
+        uid = read_stm32_uid(self.backend, self.target) if self.options.extract_uid else None
 
         patch_write = build_esc_userdata_patch(
             self.profile,
@@ -242,15 +247,16 @@ class FlashOperation:
             serial=self.options.serial_number,
             mileage_km=self.options.mileage_km,
             activated=self.options.activation,
+            uid=uid,
         )
         other_writes = tuple(
             w for w in self.options.writes if w.region_name != patch_write.region_name
         )
         self.options = replace(self.options, writes=(*other_writes, patch_write))
         self.report.warnings.append(
-            "userdata (serial/activation/mileage) patch was computed from live "
-            "device content at execution time; the plan preview shown before "
-            "confirming does not reflect its exact bytes"
+            "userdata (serial/activation/mileage/uid) patch was computed from "
+            "live device content at execution time; the plan preview shown "
+            "before confirming does not reflect its exact bytes"
         )
 
     def _confirm(self, required_confirmations: list[str]) -> None:

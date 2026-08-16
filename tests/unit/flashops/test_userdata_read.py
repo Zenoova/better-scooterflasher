@@ -11,11 +11,17 @@ from scooterflasher.domain.models import (
     SerialNumberRule,
     Target,
 )
-from scooterflasher.flashops.userdata_read import UserDataUnavailableError, read_esc_userdata
+from scooterflasher.flashops.userdata_read import (
+    UserDataUnavailableError,
+    read_esc_userdata,
+    read_stm32_uid,
+)
 from scooterflasher.userdata import esc
 
 SN_OFFSET = 32
 SN_LENGTH = 14
+STM32F1_UID_ADDRESS = 0x1FFFF7E8
+STM32F1_UID_LENGTH = 12
 
 
 def _mcu() -> MCUVariant:
@@ -26,6 +32,21 @@ def _mcu() -> MCUVariant:
         flash_size_bytes=131072,
         ram_size_bytes=8192,
         page_size_bytes=1024,
+    )
+
+
+def _stm32_target(target_id: str = "esc") -> Target:
+    return Target(
+        id=target_id,
+        mcu=MCUVariant(
+            name="STM32F103",
+            family="STM32F1",
+            core="Cortex-M3",
+            flash_size_bytes=131072,
+            ram_size_bytes=20480,
+            page_size_bytes=1024,
+        ),
+        regions=(MemoryRegion(name="firmware", kind=RegionKind.FIRMWARE, start=0, length=8192),),
     )
 
 
@@ -131,3 +152,34 @@ def test_raises_when_blob_has_no_magic() -> None:
 
     with pytest.raises(UserDataUnavailableError):
         read_esc_userdata(backend, profile, target)
+
+
+def test_read_stm32_uid_reads_the_factory_uid_region() -> None:
+    target = _stm32_target()
+    backend = FakeBackend()
+    uid_region = MemoryRegion(
+        name="factory-uid",
+        kind=RegionKind.OTHER,
+        start=STM32F1_UID_ADDRESS,
+        length=STM32F1_UID_LENGTH,
+        writable=False,
+    )
+    backend.write_memory(target, uid_region, b"\xaa" * STM32F1_UID_LENGTH)
+    # Seeded while unprotected (FakeBackend.write_memory refuses to write
+    # to a protected target); protect afterward to prove read_stm32_uid()
+    # unlocks before reading, the same way V1's read_uid_stm32() always
+    # called `stm32f1x unlock 0` regardless of protection state.
+    backend.protected = True
+
+    result = read_stm32_uid(backend, target)
+
+    assert result == b"\xaa" * STM32F1_UID_LENGTH
+    assert backend.protected is False
+
+
+def test_read_stm32_uid_unsupported_family_fails_clearly() -> None:
+    target = _target()  # MCU family "Test", not STM32F1
+    backend = FakeBackend()
+
+    with pytest.raises(UserDataUnavailableError, match="no factory UID register mapping"):
+        read_stm32_uid(backend, target)

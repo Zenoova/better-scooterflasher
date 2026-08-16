@@ -136,6 +136,7 @@ def serialize(
     serial: str | None = None,
     mileage_km: float | None = None,
     activated: bool | None = None,
+    uid: bytes | None = None,
 ) -> bytes:
     """Return a copy of ``base`` with the given fields updated.
 
@@ -168,5 +169,10 @@ def serialize(
 
     if activated is not None:
         buf[ACTIVATION_OFFSET] = ACTIVATION_VALUE if activated else 0
+
+    if uid is not None:
+        if len(uid) != UID_LENGTH:
+            raise InvalidFieldError(f"uid must be exactly {UID_LENGTH} bytes, got {len(uid)}")
+        buf[UID_OFFSET : UID_OFFSET + UID_LENGTH] = uid
 
     return bytes(buf)

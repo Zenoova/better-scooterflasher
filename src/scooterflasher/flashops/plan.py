@@ -37,6 +37,7 @@ class FlashOptions:
     serial_number: str | None = None
     activation: bool | None = None
     mileage_km: float | None = None
+    extract_uid: bool = False
 
 
 @dataclass(frozen=True)
@@ -153,6 +154,8 @@ def build_plan(profile: ScooterProfile, target: Target, options: FlashOptions) -
         confirmations.append("activation_state_change")
     if options.mileage_km is not None:
         confirmations.append("mileage_change")
+    if options.extract_uid:
+        confirmations.append("uid_extraction")
     if profile.support_status != SupportStatus.TESTED:
         confirmations.append(f"experimental_profile:{profile.support_status.value}")
         warnings.append(

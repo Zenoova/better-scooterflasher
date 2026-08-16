@@ -98,11 +98,18 @@ def test_serialize_round_trips_all_fields(esc_xiaomi_v1_blob: bytes) -> None:
         serial="99999/11111111",
         mileage_km=42.5,
         activated=False,
+        uid=b"\xaa" * 12,
     )
     data = esc.parse(updated, sn_offset=32, sn_length=14)
     assert data.serial == "99999/11111111"
     assert data.mileage_km == pytest.approx(42.5)
     assert data.activated is False
+    assert data.uid == b"\xaa" * 12
+
+
+def test_serialize_rejects_wrong_length_uid(esc_xiaomi_v1_blob: bytes) -> None:
+    with pytest.raises(InvalidFieldError):
+        esc.serialize(esc_xiaomi_v1_blob, sn_offset=32, sn_length=14, uid=b"\xaa" * 11)
 
 
 def test_serialize_rejects_serial_longer_than_field(esc_xiaomi_v1_blob: bytes) -> None:

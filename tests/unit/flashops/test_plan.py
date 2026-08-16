@@ -81,6 +81,12 @@ def test_serial_activation_mileage_changes_require_confirmation(
     assert "mileage_change" in plan.confirmations_required
 
 
+def test_extract_uid_requires_confirmation(profile: ScooterProfile, target: Target) -> None:
+    options = FlashOptions(extract_uid=True)
+    plan = build_plan(profile, target, options)
+    assert "uid_extraction" in plan.confirmations_required
+
+
 def test_unverified_artifact_requires_confirmation(profile: ScooterProfile, target: Target) -> None:
     options = FlashOptions(
         writes=(
