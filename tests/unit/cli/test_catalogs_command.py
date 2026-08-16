@@ -1,8 +1,12 @@
 """``scooterflasher catalogs`` needs no hardware; exercised fully via CliRunner.
 
 Points HOME's catalog cache at a temp dir but leaves the *bundled* catalog
-(shipped empty with the package, under src/scooterflasher/catalog/entries/)
-alone, since there is no user-configurable catalog source anymore.
+(under src/scooterflasher/catalog/entries/, populated from
+scooterhacking/firmware) alone, since there is no user-configurable
+catalog source anymore. Tests here check structural properties of the
+real bundled catalog rather than exact counts, which would be fragile as
+more models are added; exact-count tests use an isolated fake
+entries_root instead (see the tests further below).
 """
 
 from __future__ import annotations
@@ -32,20 +36,25 @@ versions:
     )
 
 
-def test_catalogs_list_bundled_catalog_is_empty(tmp_path: Path, monkeypatch) -> None:
+def test_catalogs_list_bundled_catalog_has_valid_structure(tmp_path: Path, monkeypatch) -> None:
     monkeypatch.setenv("SCOOTERFLASHER_HOME", str(tmp_path))
     result = CliRunner().invoke(cli, ["--json", "catalogs", "list"])
     assert result.exit_code == 0
     payload = json.loads(result.output)
-    assert payload["entries"] == []
-    assert payload["models"] == 0
+    assert payload["models"] >= 0
+    assert len(payload["entries"]) >= payload["models"]  # each model has >= 1 version
+    for entry in payload["entries"]:
+        assert entry["kind"] in ("drv", "ble", "bms")
+        assert entry["model_id"]
+        assert entry["version"]
+        assert entry["mirrors"]
 
 
 def test_catalogs_list_text_output(tmp_path: Path, monkeypatch) -> None:
     monkeypatch.setenv("SCOOTERFLASHER_HOME", str(tmp_path))
     result = CliRunner().invoke(cli, ["catalogs", "list"])
     assert result.exit_code == 0
-    assert "models (0)" in result.output
+    assert "models (" in result.output
 
 
 def test_catalogs_validate_ok(tmp_path: Path, monkeypatch) -> None:
