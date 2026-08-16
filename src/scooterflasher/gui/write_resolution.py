@@ -13,6 +13,7 @@ CLI.
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from pathlib import Path
 
 from scooterflasher.catalog.service import CatalogService, FetchFn
@@ -47,3 +48,35 @@ def resolve_catalog_write(
         artifact_id=f"{model_id}:{kind.value}:{version}",
         artifact_support_status=SupportStatus.EXPERIMENTAL,
     )
+
+
+@dataclass(frozen=True)
+class RegionSelection:
+    """One region's firmware choice from a WriteSelector widget, not yet
+    resolved into bytes - resolution (a local file read or a catalog
+    download) is deferred to a background thread by the caller."""
+
+    region_name: str
+    local_path: Path | None = None
+    catalog_kind: FirmwareKind | None = None
+    catalog_version: str | None = None
+
+    def resolve(
+        self,
+        model_id: str,
+        catalog_service: CatalogService,
+        *,
+        fetch: FetchFn = http_get,
+    ) -> WriteRequest:
+        if self.local_path is not None:
+            return resolve_local_write(self.region_name, self.local_path)
+        if self.catalog_kind is not None and self.catalog_version is not None:
+            return resolve_catalog_write(
+                self.region_name,
+                model_id,
+                self.catalog_kind,
+                self.catalog_version,
+                catalog_service,
+                fetch=fetch,
+            )
+        raise ValueError(f"region {self.region_name!r} selection is incomplete")
