@@ -14,6 +14,7 @@ from scooterflasher.cli._output import emit
 from scooterflasher.cli._resolve import resolve_or_pick_profile, resolve_or_pick_target
 from scooterflasher.config.settings import load_settings
 from scooterflasher.exit_codes import ExitCode
+from scooterflasher.flashops.userdata_read import UserDataUnavailableError, read_esc_userdata
 from scooterflasher.registry.loader import DeviceRegistry
 
 
@@ -53,9 +54,19 @@ def probe(
     )
     backend = build_backend(adapter_config, openocd_path=openocd_path, timeout=timeout)
 
+    rule = profile.serial_number_rule
+    has_userdata_rule = rule is not None and rule.target_id == target.id
+
+    userdata_result = None
+    userdata_error: str | None = None
     try:
         probe_result = backend.probe()
         identify_result = backend.identify(target) if probe_result.connected else None
+        if identify_result is not None and has_userdata_rule:
+            try:
+                userdata_result = read_esc_userdata(backend, profile, target)
+            except UserDataUnavailableError as exc:
+                userdata_error = str(exc)
     except BackendError as exc:
         raise wrap_exception(exc) from exc
     finally:
@@ -69,6 +80,16 @@ def probe(
         "adapter_description": probe_result.adapter_description,
         "detected_chip_id": identify_result.detected_chip_id if identify_result else None,
         "matches_expected": identify_result.matches_expected if identify_result else None,
+        "userdata": (
+            {
+                "serial": userdata_result.serial,
+                "mileage_km": userdata_result.mileage_km,
+                "activated": userdata_result.activated,
+                "uid": userdata_result.uid.hex(),
+            }
+            if userdata_result is not None
+            else None
+        ),
     }
     lines = [
         f"model:            {profile.model_id}",
@@ -80,6 +101,13 @@ def probe(
     if identify_result is not None:
         lines.append(f"detected chip id: {identify_result.detected_chip_id}")
         lines.append(f"matches expected: {identify_result.matches_expected}")
+    if userdata_result is not None:
+        lines.append(f"serial number:    {userdata_result.serial}")
+        lines.append(f"total mileage:    {userdata_result.mileage_km} km")
+        lines.append(f"activated:        {userdata_result.activated}")
+        lines.append(f"uid:              {userdata_result.uid.hex()}")
+    elif userdata_error is not None:
+        lines.append(f"userdata:         unavailable ({userdata_error})")
     emit(ctx, data, "\n".join(lines))
 
     if not probe_result.connected:

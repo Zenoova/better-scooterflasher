@@ -18,9 +18,11 @@ from PySide6.QtWidgets import QLabel, QPushButton, QVBoxLayout, QWidget
 
 from scooterflasher.backend.base import IdentifyResult, ProbeResult, ProgrammingBackend
 from scooterflasher.backend.openocd.backend import OpenOCDBackend
+from scooterflasher.flashops.userdata_read import UserDataUnavailableError, read_esc_userdata
 from scooterflasher.gui.state import AppState
 from scooterflasher.gui.widgets.log_console import LogConsole
 from scooterflasher.gui.workers import CallableWorker, run_callable_in_thread
+from scooterflasher.userdata.esc import EscUserData
 
 _DEFAULT_OPENOCD_PATH = "openocd"
 _DEFAULT_TIMEOUT_SECONDS = 60.0
@@ -80,26 +82,45 @@ class ProbeTab(QWidget):
             f"Probing {profile.model_id} / {target.id} via {adapter_config.kind.value}..."
         )
 
-        def do_probe() -> tuple[ProbeResult, IdentifyResult | None]:
+        rule = profile.serial_number_rule
+        has_userdata_rule = rule is not None and rule.target_id == target.id
+
+        def do_probe() -> tuple[ProbeResult, IdentifyResult | None, EscUserData | None, str | None]:
             backend = self._backend_factory(self.state)
+            userdata_result: EscUserData | None = None
+            userdata_error: str | None = None
             try:
                 probe_result = backend.probe()
                 identify_result = backend.identify(target) if probe_result.connected else None
+                if identify_result is not None and has_userdata_rule:
+                    try:
+                        userdata_result = read_esc_userdata(backend, profile, target)
+                    except UserDataUnavailableError as exc:
+                        userdata_error = str(exc)
             finally:
                 backend.disconnect()
-            return probe_result, identify_result
+            return probe_result, identify_result, userdata_result, userdata_error
 
         self._thread, self._worker = run_callable_in_thread(
             do_probe, on_finished=self._on_finished, on_failed=self._on_failed
         )
 
-    def _on_finished(self, result: tuple[ProbeResult, IdentifyResult | None]) -> None:
-        probe_result, identify_result = result
+    def _on_finished(
+        self, result: tuple[ProbeResult, IdentifyResult | None, EscUserData | None, str | None]
+    ) -> None:
+        probe_result, identify_result, userdata_result, userdata_error = result
         self.log.append_line(f"connected:        {probe_result.connected}")
         self.log.append_line(f"adapter info:     {probe_result.adapter_description}")
         if identify_result is not None:
             self.log.append_line(f"detected chip id: {identify_result.detected_chip_id}")
             self.log.append_line(f"matches expected: {identify_result.matches_expected}")
+        if userdata_result is not None:
+            self.log.append_line(f"serial number:    {userdata_result.serial}")
+            self.log.append_line(f"total mileage:    {userdata_result.mileage_km} km")
+            self.log.append_line(f"activated:        {userdata_result.activated}")
+            self.log.append_line(f"uid:              {userdata_result.uid.hex()}")
+        elif userdata_error is not None:
+            self.log.append_line(f"userdata:         unavailable ({userdata_error})")
         self.probe_button.setEnabled(True)
 
     def _on_failed(self, exc: Exception) -> None:
