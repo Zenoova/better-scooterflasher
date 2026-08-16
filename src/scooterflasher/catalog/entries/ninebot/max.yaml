@@ -1,0 +1,98 @@
+model_id: ninebot-max
+name: "Ninebot MAX / Segway Ninebot MAX G30"
+versions:
+  - kind: ble
+    version: "1.1.0"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/max/BLE/1.1.0.bin
+    sha256: "6c0fe0845e74de7b882b44095e44c60836db029d6a711358a94ea494d3733257"
+  - kind: ble
+    version: "1.1.3"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/max/BLE/1.1.3.bin
+    sha256: "25341217af6a77537dbac458e5774c43a114481817a4560888de3035e8a1dbeb"
+  - kind: ble
+    version: "1.1.4"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/max/BLE/1.1.4.bin
+    sha256: "e4a383fe8f22a6ebca4000e2ae733851888e64ee4249d5068b5b91fd3a440e24"
+  - kind: ble
+    version: "1.1.7"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/max/BLE/1.1.7.bin
+    sha256: "dd2b70c81ddd4c84488f3bddaa402daca6c49a9cf28149a9448673efb56390d3"
+  - kind: ble
+    version: "1.1.7-compat"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/max/BLE/1.1.7%20%28Compat%29.bin
+    sha256: "dd2b70c81ddd4c84488f3bddaa402daca6c49a9cf28149a9448673efb56390d3"
+  - kind: bms
+    version: "1.3.4"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/max/BMS/1.3.4.bin
+    sha256: "5632f9bb8ef3cf2954ed217ff44830d8b7b81d9e6c459da3700bdec0eb8098b5"
+  - kind: bms
+    version: "1.5.3"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/max/BMS/1.5.3.bin
+    sha256: "34dee7891f0203991dcda14be54331cbdfeba4e4dba7b471cd76a0aa0678ccd7"
+  - kind: bms
+    version: "1.5.5"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/max/BMS/1.5.5.bin
+    sha256: "aeacd69f01503bf5ad8c9766dc8760fb59a3e43ea93f4105133dca9f5671b0d6"
+  - kind: bms
+    version: "1.5.6"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/max/BMS/1.5.6.bin
+    sha256: "12dcdcfcab10ecf775e1d56c586995f7a10b5505d4b3d04f94616fc9a6705bd4"
+  - kind: bms
+    version: "1.5.8"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/max/BMS/1.5.8.bin
+    sha256: "4a5b51c7d458785f5ecbad48519a16430cb06ec46f946382122f25eccbd12ba7"
+  - kind: bms
+    version: "1.7.4+5"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/max/BMS/1.7.4.5.bin
+    sha256: "d7486a6f6236f115cf12c33e52117d6a50fda4724df26b98e13a7537ad1da9e1"
+  - kind: drv
+    version: "1.2.6"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/max/DRV/1.2.6.bin
+    sha256: "3da93fb2eabfb6c46bf5d652f9317e186326bf1390967f90949eaab6a4b29c9f"
+  - kind: drv
+    version: "1.4.5"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/max/DRV/1.4.5.bin
+    sha256: "f2cd2801e700a232475629ab8a5c6df8dcb94ff415659697b7988bb01a9dfce0"
+  - kind: drv
+    version: "1.5.1"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/max/DRV/1.5.1.bin
+    sha256: "d33b09b292de0dbd0a0f2a242d3dcefcb0da497b10d3842b4a5a761215d7aabe"
+  - kind: drv
+    version: "1.5.4"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/max/DRV/1.5.4.bin
+    sha256: "2e7dd0497b32ae61ddff26a39150e3d134a8e1f9ba8d9cfcb649bdbfcebf7f33"
+  - kind: drv
+    version: "1.6.0"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/max/DRV/1.6.0.bin
+    sha256: "891a443b3ef616cbb064543aac38aa503433ea01f6aa5e3ad1d983742688da53"
+  - kind: drv
+    version: "1.6.3"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/max/DRV/1.6.3.bin
+    sha256: "27f40c815b853dec7c6223713722cef970bad1c2cba62fbbd2f574e680c1d3f2"
+  - kind: drv
+    version: "1.6.13-compat"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/max/DRV/1.6.13%20%28Compat%29.bin
+    sha256: "bed15466a92601866c7e344f3351e0a076d69ccb9b040a2d45a8a6ecb650c144"
+  - kind: drv
+    version: "1.8.11-compat"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/max/DRV/1.8.11%20%28Compat%29.bin
+    sha256: "96de042119dc5dce5e3f5ae848e8c6503454ddf759d12be9bcf74229d781c03c"
