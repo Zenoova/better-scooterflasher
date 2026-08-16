@@ -1,0 +1,53 @@
+model_id: xiaomi-1s
+name: "Xiaomi Mi Electric Scooter 1S"
+versions:
+  - kind: ble
+    version: "1.2.9"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/1s/BLE/1.2.9.bin
+    sha256: "59c109fd04dd957e6162ba01ce31176615727b714fbf30989a2de6a8b41fcfd4"
+  - kind: ble
+    version: "1.3.2"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/1s/BLE/1.3.2.bin
+    sha256: "833cee2fce759c242b5ba7cc97062a2c098e8a75c2e415ac9b04e411fa75537d"
+  - kind: ble
+    version: "1.3.4"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/1s/BLE/1.3.4.bin
+    sha256: "10640625da7e1a4e6dc352567b4067a913e2c5e6a703232de36314c64f3e76f6"
+  - kind: bms
+    version: "1.2.8"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/1s/BMS/1.2.8.bin
+    sha256: "f7b386f16ab2fe9d963b3ba4866f492997c95154b2b8f3b738dd4f70554246e8"
+  - kind: bms
+    version: "1.4.1"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/1s/BMS/1.4.1.bin
+    sha256: "9264a96fb2bd87e5294d5eccccea30f89dc042f888c9ed0eb89deef5ef1016b4"
+  - kind: drv
+    version: "2.2.1"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/1s/DRV/2.2.1.bin
+    sha256: "80f31ad6bc792c25646a645c03d413b53ad27bf325b26ded312000278b967734"
+  - kind: drv
+    version: "2.2.5"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/1s/DRV/2.2.5.bin
+    sha256: "ed60a70ea00a7df823e501a18193d8aba23320b9c6bd339a2cf4def70847ff71"
+  - kind: drv
+    version: "3.0.4"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/1s/DRV/3.0.4.bin
+    sha256: "e24373270ff45567d05af748fe7bdc1ed18edd5d01a6d643cf50aacbe75e2980"
+  - kind: drv
+    version: "3.1.9"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/1s/DRV/3.1.9.bin
+    sha256: "c983d44ab7c68ff4c7b72e09ec7b862b009e00e8b2105a5f0a33bfc85b152387"
+  - kind: drv
+    version: "3.1.9-downgrade"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/1s/DRV/3.1.9%20%28Downgrade%29.bin
+    sha256: "42ee902598108a9daa3ecb50fcfe6e8f8bd1e4de10ffa496617caf0228e4c280"
