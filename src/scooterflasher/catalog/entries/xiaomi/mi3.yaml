@@ -1,0 +1,33 @@
+model_id: xiaomi-mi3
+name: "Xiaomi Electric Scooter 3"
+versions:
+  - kind: ble
+    version: "1.5.2"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/mi3/BLE/1.5.2.bin
+    sha256: "759f25772c84ae3e8e5f57fa0924ab41d2c1f8ae824e8969e7422d82121b4307"
+  - kind: bms
+    version: "1.4.1"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/mi3/BMS/1.4.1.bin
+    sha256: "9264a96fb2bd87e5294d5eccccea30f89dc042f888c9ed0eb89deef5ef1016b4"
+  - kind: drv
+    version: "0.0.3"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/mi3/DRV/0.0.3.bin
+    sha256: "6a23be0572af69e35d74be030501848bfe16d0a50d37a3429e07a13eb4046efb"
+  - kind: drv
+    version: "0.1.6"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/mi3/DRV/0.1.6.bin
+    sha256: "701f6ef8347efb7fe86caf4f723b7879e538fb8049d974751cb12ca2c9e21aca"
+  - kind: drv
+    version: "0.1.6-downgrade"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/mi3/DRV/0.1.6%20%28Downgrade%29.bin
+    sha256: "37833e40987db22b3d329b4164b7f6f622c980b04b7f9a44b83a52950512b754"
+  - kind: drv
+    version: "0.1.7"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/mi3/DRV/0.1.7.bin
+    sha256: "8b44695c17903d98c5a950cfa91e324e2611023da9af863dad395cd6e7371b0c"
