@@ -9,6 +9,7 @@ def test_initial_state_has_no_profile_or_target(qapp) -> None:
     assert state.profile is None
     assert state.target is None
     assert state.adapter_config.kind == AdapterKind.AUTO
+    assert state.allow_clone_chip is False
 
 
 def test_set_profile_single_target_auto_selects_it(qapp, qtbot) -> None:
@@ -60,3 +61,14 @@ def test_set_adapter_config_emits_signal(qapp) -> None:
 
     assert state.adapter_config is config
     assert events == [config]
+
+
+def test_set_allow_clone_chip_emits_signal(qapp) -> None:
+    state = AppState()
+    events = []
+    state.allow_clone_chip_changed.connect(events.append)
+
+    state.set_allow_clone_chip(True)
+
+    assert state.allow_clone_chip is True
+    assert events == [True]

@@ -4,7 +4,7 @@ from scooterflasher.backend.base import ProbeResult
 from scooterflasher.backend.errors import BackendConnectionError
 from scooterflasher.backend.fake import FakeBackend
 from scooterflasher.gui.state import AppState
-from scooterflasher.gui.widgets.probe_tab import ProbeTab
+from scooterflasher.gui.widgets.probe_tab import ProbeTab, _default_backend_factory
 from scooterflasher.registry.loader import DeviceRegistry
 from scooterflasher.userdata import esc
 
@@ -135,3 +135,11 @@ def test_disconnected_probe_skips_identify(qtbot) -> None:
     text = tab.log.toPlainText()
     assert "connected:        False" in text
     assert "detected chip id" not in text
+
+
+def test_default_backend_factory_respects_allow_clone_chip(qapp) -> None:
+    state = AppState()
+    assert _default_backend_factory(state).allow_clone_chip is False
+
+    state.set_allow_clone_chip(True)
+    assert _default_backend_factory(state).allow_clone_chip is True

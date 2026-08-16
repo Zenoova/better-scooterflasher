@@ -5,7 +5,7 @@ from pathlib import Path
 from scooterflasher.backend.fake import FakeBackend
 from scooterflasher.flashops.backup import read_backup
 from scooterflasher.gui.state import AppState
-from scooterflasher.gui.widgets.backup_tab import BackupTab
+from scooterflasher.gui.widgets.backup_tab import BackupTab, _default_backend_factory
 from scooterflasher.registry.loader import DeviceRegistry
 
 
@@ -83,3 +83,11 @@ def test_backend_is_disconnected_even_on_failure(qtbot, tmp_path: Path) -> None:
     qtbot.waitUntil(lambda: tab.backup_button.isEnabled(), timeout=2000)
 
     assert fake.disconnect_calls == 1
+
+
+def test_default_backend_factory_respects_allow_clone_chip(qapp) -> None:
+    state = AppState()
+    assert _default_backend_factory(state).allow_clone_chip is False
+
+    state.set_allow_clone_chip(True)
+    assert _default_backend_factory(state).allow_clone_chip is True

@@ -123,3 +123,18 @@ def test_explicit_clock_value_overrides_default(qtbot) -> None:
     panel.clock_edit.setText("1500")
 
     assert state.adapter_config.clock_khz == 1500
+
+
+def test_clone_chip_checkbox_defaults_off_and_updates_state(qtbot) -> None:
+    state = AppState()
+    panel = AdapterPanel(state)
+    qtbot.addWidget(panel)
+
+    assert panel.clone_chip_check.isChecked() is False
+    assert state.allow_clone_chip is False
+
+    panel.clone_chip_check.setChecked(True)
+    assert state.allow_clone_chip is True
+
+    panel.clone_chip_check.setChecked(False)
+    assert state.allow_clone_chip is False

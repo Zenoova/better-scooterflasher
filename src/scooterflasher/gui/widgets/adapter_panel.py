@@ -81,6 +81,14 @@ class AdapterPanel(QWidget):
         clock_form.addRow("Clock speed (kHz):", self.clock_edit)
         layout.addLayout(clock_form)
 
+        self.clone_chip_check = QCheckBox("Clone chip (GD32/AT32/...) instead of genuine STM32F1")
+        self.clone_chip_check.setToolTip(
+            "Wildcard the CPU identification check for STM32F1-family targets "
+            "so a flash-driver-compatible clone can be identified and flashed."
+        )
+        self.clone_chip_check.toggled.connect(self.state.set_allow_clone_chip)
+        layout.addWidget(self.clone_chip_check)
+
         self.error_label = QLabel()
         self.error_label.setWordWrap(True)
         layout.addWidget(self.error_label)

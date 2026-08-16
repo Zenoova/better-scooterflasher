@@ -59,6 +59,7 @@ def _default_backend_factory(state: AppState) -> ProgrammingBackend:
         adapter_config=state.adapter_config,
         openocd_path=_DEFAULT_OPENOCD_PATH,
         timeout=_DEFAULT_TIMEOUT_SECONDS,
+        allow_clone_chip=state.allow_clone_chip,
     )
 
 

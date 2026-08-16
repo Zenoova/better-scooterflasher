@@ -23,6 +23,7 @@ class AppState(QObject):
     profile_changed = Signal(object)  # ScooterProfile | None
     target_changed = Signal(object)  # Target | None
     adapter_config_changed = Signal(object)  # AdapterConfig
+    allow_clone_chip_changed = Signal(bool)
 
     def __init__(self) -> None:
         super().__init__()
@@ -32,6 +33,7 @@ class AppState(QObject):
         self._profile: ScooterProfile | None = None
         self._target: Target | None = None
         self._adapter_config = AdapterConfig(kind=self.settings.default_adapter)
+        self._allow_clone_chip = False
 
     @property
     def profile(self) -> ScooterProfile | None:
@@ -61,3 +63,11 @@ class AppState(QObject):
     def set_adapter_config(self, config: AdapterConfig) -> None:
         self._adapter_config = config
         self.adapter_config_changed.emit(config)
+
+    @property
+    def allow_clone_chip(self) -> bool:
+        return self._allow_clone_chip
+
+    def set_allow_clone_chip(self, allow: bool) -> None:
+        self._allow_clone_chip = allow
+        self.allow_clone_chip_changed.emit(allow)

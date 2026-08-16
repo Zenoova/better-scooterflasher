@@ -4,7 +4,7 @@ from pathlib import Path
 
 from scooterflasher.backend.fake import FakeBackend
 from scooterflasher.gui.state import AppState
-from scooterflasher.gui.widgets.plan_flash_tab import PlanFlashTab
+from scooterflasher.gui.widgets.plan_flash_tab import PlanFlashTab, _default_backend_factory
 from scooterflasher.registry.loader import DeviceRegistry
 
 
@@ -115,3 +115,11 @@ def test_flash_success_after_confirming(qtbot, tmp_path: Path) -> None:
     text = tab.log.toPlainText()
     assert "succeeded" in text
     assert fake.disconnect_calls == 1
+
+
+def test_default_backend_factory_respects_allow_clone_chip(qapp) -> None:
+    state = AppState()
+    assert _default_backend_factory(state).allow_clone_chip is False
+
+    state.set_allow_clone_chip(True)
+    assert _default_backend_factory(state).allow_clone_chip is True
