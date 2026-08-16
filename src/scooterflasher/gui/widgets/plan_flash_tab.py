@@ -115,6 +115,10 @@ class PlanFlashTab(QWidget):
         self.mileage_edit = QLineEdit()
         self.mileage_edit.setPlaceholderText("unchanged (km)")
         options_form.addRow("Mileage (km):", self.mileage_edit)
+        self.extract_uid_check = QCheckBox(
+            "Extract the chip's factory UID into the userdata (STM32F1 only)"
+        )
+        options_form.addRow(self.extract_uid_check)
         layout.addLayout(options_form)
 
         self.build_plan_button = QPushButton("Build plan")
@@ -149,6 +153,12 @@ class PlanFlashTab(QWidget):
         self._clear_confirmations()
         self.plan_view.clear_log()
 
+        target = self.state.target
+        uid_supported = target is not None and target.mcu.family == "STM32F1"
+        self.extract_uid_check.setEnabled(uid_supported)
+        if not uid_supported:
+            self.extract_uid_check.setChecked(False)
+
     def _clear_confirmations(self) -> None:
         for checkbox in self._confirmation_checks.values():
             self.confirmations_layout.removeWidget(checkbox)
@@ -168,6 +178,7 @@ class PlanFlashTab(QWidget):
         serial_text = self.serial_edit.text().strip()
         activation = self.activation_combo.currentData()
         mileage_text = self.mileage_edit.text().strip()
+        extract_uid = self.extract_uid_check.isChecked()
 
         nothing_specified = (
             not selections
@@ -175,6 +186,7 @@ class PlanFlashTab(QWidget):
             and not serial_text
             and activation is None
             and not mileage_text
+            and not extract_uid
         )
         if nothing_specified:
             self.plan_view.append_line(
@@ -208,6 +220,7 @@ class PlanFlashTab(QWidget):
                 serial_number=serial_text or None,
                 activation=activation,
                 mileage_km=mileage_km,
+                extract_uid=extract_uid,
             )
             plan = build_plan(profile, target, options)
             return plan, options
