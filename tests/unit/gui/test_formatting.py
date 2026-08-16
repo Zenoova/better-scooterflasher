@@ -9,6 +9,7 @@ from scooterflasher.gui.formatting import (
     firmware_version_label,
     plan_summary_lines,
     report_summary_lines,
+    stage_result_line,
     target_choice_label,
 )
 from scooterflasher.registry.loader import DeviceRegistry
@@ -63,6 +64,19 @@ def test_report_summary_lines() -> None:
     assert "/tmp/some-backup" in joined
     assert "firmware: OK" in joined
     assert "something to note" in joined
+
+
+def test_stage_result_line() -> None:
+    from scooterflasher.domain.enums import OperationStage, OperationStatus
+    from scooterflasher.flashops.report import StageResult
+
+    result = StageResult(
+        stage=OperationStage.BACKUP, status=OperationStatus.RUNNING, message="reading flash"
+    )
+    line = stage_result_line(result)
+    assert "running" in line
+    assert "backup" in line
+    assert "reading flash" in line
 
 
 def test_catalog_entry_label() -> None:

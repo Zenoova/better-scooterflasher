@@ -11,7 +11,7 @@ from scooterflasher.catalog.models import ModelFirmwareCatalog
 from scooterflasher.catalog.sources import format_source_label
 from scooterflasher.domain.models import ScooterProfile, Target
 from scooterflasher.flashops.plan import FlashPlan
-from scooterflasher.flashops.report import OperationReport
+from scooterflasher.flashops.report import OperationReport, StageResult
 
 
 def device_choice_label(profile: ScooterProfile) -> str:
@@ -39,7 +39,7 @@ def plan_summary_lines(plan: FlashPlan) -> list[str]:
 def report_summary_lines(report: OperationReport) -> list[str]:
     lines = [f"Status: {report.status.value}"]
     for stage in report.stages:
-        lines.append(f"  {stage.status.value:<10} {stage.stage.value:<20} {stage.message}")
+        lines.append(f"  {stage_result_line(stage)}")
     if report.backup_path:
         lines.append(f"Backup: {report.backup_path}")
     if report.verification_results:
@@ -49,6 +49,10 @@ def report_summary_lines(report: OperationReport) -> list[str]:
         lines.append("Warnings:")
         lines += [f"  - {w}" for w in report.warnings]
     return lines
+
+
+def stage_result_line(result: StageResult) -> str:
+    return f"{result.status.value:<10} {result.stage.value:<20} {result.message}"
 
 
 def catalog_entry_label(model_id: str, catalog: ModelFirmwareCatalog) -> str:
