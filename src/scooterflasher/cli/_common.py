@@ -62,6 +62,16 @@ def hardware_options(fn: _F) -> _F:
         help="Path to a user-supplied OpenOCD interface config (adapter=custom).",
     )(fn)
     fn = click.option(
+        "--clone-chip",
+        is_flag=True,
+        help=(
+            "The target's genuine STM32F1 has been replaced with a "
+            "flash-driver-compatible clone (GD32/AT32/...) that answers "
+            "CPU identification differently; wildcard that check instead "
+            "of refusing to attach. Only affects STM32F1-family targets."
+        ),
+    )(fn)
+    fn = click.option(
         "--openocd-path", default="openocd", show_default=True, help="openocd executable."
     )(fn)
     fn = click.option(

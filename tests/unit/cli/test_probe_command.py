@@ -87,3 +87,37 @@ def test_probe_text_output_notes_unavailable_userdata(tmp_path: Path, monkeypatc
     )
     assert result.exit_code == 0, result.output
     assert "userdata:         unavailable" in result.output
+
+
+def test_clone_chip_flag_is_threaded_to_build_backend(tmp_path: Path, monkeypatch) -> None:
+    calls: list[dict[str, object]] = []
+    backend = FakeBackend(chip_id="fake-chip")
+
+    def fake_build_backend(*_args: object, **kwargs: object) -> FakeBackend:
+        calls.append(kwargs)
+        return backend
+
+    monkeypatch.setenv("SCOOTERFLASHER_HOME", str(tmp_path))
+    monkeypatch.setattr(probe_module, "build_backend", fake_build_backend)
+    result = CliRunner().invoke(
+        cli, ["probe", "--device", "ninebot-g2", "--adapter", "stlink", "--clone-chip"]
+    )
+
+    assert result.exit_code == 0, result.output
+    assert calls[0]["allow_clone_chip"] is True
+
+
+def test_clone_chip_flag_defaults_off(tmp_path: Path, monkeypatch) -> None:
+    calls: list[dict[str, object]] = []
+    backend = FakeBackend(chip_id="fake-chip")
+
+    def fake_build_backend(*_args: object, **kwargs: object) -> FakeBackend:
+        calls.append(kwargs)
+        return backend
+
+    monkeypatch.setenv("SCOOTERFLASHER_HOME", str(tmp_path))
+    monkeypatch.setattr(probe_module, "build_backend", fake_build_backend)
+    result = CliRunner().invoke(cli, ["probe", "--device", "ninebot-g2", "--adapter", "stlink"])
+
+    assert result.exit_code == 0, result.output
+    assert calls[0]["allow_clone_chip"] is False

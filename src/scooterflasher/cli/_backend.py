@@ -84,6 +84,15 @@ def resolve_or_pick_adapter_config(
 
 
 def build_backend(
-    adapter_config: AdapterConfig, *, openocd_path: str, timeout: float
+    adapter_config: AdapterConfig,
+    *,
+    openocd_path: str,
+    timeout: float,
+    allow_clone_chip: bool = False,
 ) -> OpenOCDBackend:
-    return OpenOCDBackend(adapter_config=adapter_config, openocd_path=openocd_path, timeout=timeout)
+    return OpenOCDBackend(
+        adapter_config=adapter_config,
+        openocd_path=openocd_path,
+        timeout=timeout,
+        allow_clone_chip=allow_clone_chip,
+    )

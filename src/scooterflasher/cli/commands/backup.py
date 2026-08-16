@@ -39,6 +39,7 @@ def backup(
     gpio_swclk: int | None,
     gpio_reset: int | None,
     custom_interface_cfg: Path | None,
+    clone_chip: bool,
     openocd_path: str,
     timeout: float,
     output_dir: Path | None,
@@ -59,7 +60,9 @@ def backup(
         gpio_reset=gpio_reset,
         custom_interface_cfg=custom_interface_cfg,
     )
-    backend = build_backend(adapter_config, openocd_path=openocd_path, timeout=timeout)
+    backend = build_backend(
+        adapter_config, openocd_path=openocd_path, timeout=timeout, allow_clone_chip=clone_chip
+    )
 
     try:
         identify_result = backend.identify(target)
