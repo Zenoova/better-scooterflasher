@@ -37,7 +37,17 @@ behavioral diff against V1). Everything below is `experimental`, not
 - Multi-source firmware catalog (builtin/local/remote) with deterministic
   precedence, visible conflict reporting, and download only on explicit
   user action; the builtin catalog intentionally ships with zero
-  artifacts (V1's bundled binaries have no documented provenance).
+  artifacts (V1's bundled binaries have no documented provenance). Each
+  artifact can list multiple mirror URLs, tried in order on download;
+  `catalogs list` shows each one as `Github.com (owner/repo)` /
+  `Gitlab.com (owner/repo)` / its capitalized domain.
+- Interactive mode: every hardware command falls back to an arrow-key/
+  fuzzy-search picker (InquirerPy) for any flag left unset in a real
+  terminal — model, target, adapter (with follow-up prompts for GPIO
+  pins/serial/clock), firmware (browsing the merged catalog or a local
+  file), and a yes/no per required confirmation token. Purely additive:
+  every flag still works unchanged in a non-interactive shell/CI, which
+  gets the same clear "pass --x explicitly" error as before.
 - User-data codecs for the ESC (STM32F1x-family) and BLE (nRF51) userdata
   layouts, with golden binary fixtures.
 - Full CLI: `doctor`, `devices`, `adapters`, `probe`, `backup`, `plan`,

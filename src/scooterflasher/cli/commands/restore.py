@@ -6,11 +6,12 @@ from pathlib import Path
 
 import click
 
-from scooterflasher.cli._backend import build_backend, resolve_adapter_config
+from scooterflasher.cli._backend import build_backend, resolve_or_pick_adapter_config
 from scooterflasher.cli._common import hardware_options
 from scooterflasher.cli._errors import wrap_exception
 from scooterflasher.cli._output import emit
-from scooterflasher.cli._resolve import resolve_profile, resolve_target
+from scooterflasher.cli._resolve import resolve_or_pick_profile, resolve_or_pick_target
+from scooterflasher.cli._wizard import is_interactive, pick_backup_dir, pick_confirmations
 from scooterflasher.config import paths
 from scooterflasher.config.settings import load_settings
 from scooterflasher.flashops.plan import build_plan
@@ -25,8 +26,11 @@ from scooterflasher.registry.loader import DeviceRegistry
 @click.option(
     "--backup-dir",
     type=click.Path(path_type=Path, exists=True, file_okay=False),
-    required=True,
-    help="A backup directory produced by 'scooterflasher backup'.",
+    default=None,
+    help=(
+        "A backup directory produced by 'scooterflasher backup'. If omitted in an "
+        "interactive terminal, an interactive picker is shown."
+    ),
 )
 @click.option(
     "--region", "regions", multiple=True, help="Restore only these regions (default: all)."
@@ -40,7 +44,7 @@ from scooterflasher.registry.loader import DeviceRegistry
 @click.pass_context
 def restore(
     ctx: click.Context,
-    device: str,
+    device: str | None,
     target_id: str | None,
     adapter_kind: str | None,
     adapter_serial: str | None,
@@ -52,15 +56,22 @@ def restore(
     custom_interface_cfg: Path | None,
     openocd_path: str,
     timeout: float,
-    backup_dir: Path,
+    backup_dir: Path | None,
     regions: tuple[str, ...],
     confirmations: tuple[str, ...],
 ) -> None:
     """Restore a compatible backup with the same safeguards as flashing."""
     registry = DeviceRegistry.load_builtin()
-    profile = resolve_profile(registry, device)
-    target = resolve_target(profile, target_id)
+    profile = resolve_or_pick_profile(registry, device)
+    target = resolve_or_pick_target(profile, target_id)
     settings = load_settings()
+
+    if backup_dir is None:
+        if not is_interactive():
+            raise click.ClickException(
+                "--backup-dir is required (pass it explicitly; no interactive terminal detected)"
+            )
+        backup_dir = pick_backup_dir(paths.backup_dir())
 
     try:
         options = build_restore_options(
@@ -71,7 +82,10 @@ def restore(
 
     restore_plan = build_plan(profile, target, options)
 
-    adapter_config = resolve_adapter_config(
+    if not confirmations and restore_plan.confirmations_required and is_interactive():
+        confirmations = tuple(pick_confirmations(list(restore_plan.confirmations_required)))
+
+    adapter_config = resolve_or_pick_adapter_config(
         settings=settings,
         adapter_kind=adapter_kind,
         adapter_serial=adapter_serial,

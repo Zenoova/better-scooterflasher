@@ -35,6 +35,54 @@ def resolve_adapter_config(
     )
 
 
+def resolve_or_pick_adapter_config(
+    *,
+    settings: Settings,
+    adapter_kind: str | None,
+    adapter_serial: str | None,
+    clock_khz: int | None,
+    gpio_chip: int | None,
+    gpio_swdio: int | None,
+    gpio_swclk: int | None,
+    gpio_reset: int | None,
+    custom_interface_cfg: Path | None,
+) -> AdapterConfig:
+    """Like resolve_adapter_config(), but falls back to an interactive
+    picker when no adapter was specified either on the command line or in
+    settings (default_adapter is still "auto") and a real terminal is
+    attached. An explicit --adapter flag or a configured default always
+    wins over the interactive picker.
+    """
+    if adapter_kind is not None or settings.default_adapter != AdapterKind.AUTO:
+        return resolve_adapter_config(
+            settings=settings,
+            adapter_kind=adapter_kind,
+            adapter_serial=adapter_serial,
+            clock_khz=clock_khz,
+            gpio_chip=gpio_chip,
+            gpio_swdio=gpio_swdio,
+            gpio_swclk=gpio_swclk,
+            gpio_reset=gpio_reset,
+            custom_interface_cfg=custom_interface_cfg,
+        )
+
+    from scooterflasher.cli._wizard import is_interactive, pick_adapter_config
+
+    if not is_interactive():
+        return resolve_adapter_config(
+            settings=settings,
+            adapter_kind=adapter_kind,
+            adapter_serial=adapter_serial,
+            clock_khz=clock_khz,
+            gpio_chip=gpio_chip,
+            gpio_swdio=gpio_swdio,
+            gpio_swclk=gpio_swclk,
+            gpio_reset=gpio_reset,
+            custom_interface_cfg=custom_interface_cfg,
+        )  # kind=auto; the backend raises a clear UnsupportedCombinationError when used
+    return pick_adapter_config(settings)
+
+
 def build_backend(
     adapter_config: AdapterConfig, *, openocd_path: str, timeout: float
 ) -> OpenOCDBackend:

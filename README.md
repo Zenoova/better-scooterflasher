@@ -44,6 +44,25 @@ Every destructive command (`flash`, `restore`) requires a plan, a backup (or
 an explicit acknowledged skip), and explicit confirmation before touching
 flash memory.
 
+### Interactive mode
+
+Every hardware command (`probe`, `backup`, `plan`, `flash`, `verify`,
+`restore`) also works with no flags at all when run in a real terminal:
+omit `--device` (or `--target`, `--adapter`, a firmware `--write`/
+`--artifact`, `--backup-dir`, or a `--confirm` token) and an arrow-key/
+fuzzy-search picker fills it in, the same way this session's own prompt
+input searches files. This is purely additive — every flag still works
+exactly as documented for scripts and CI, where no terminal is attached.
+
+```console
+scooterflasher plan   # fuzzy-search a model, pick a target, browse firmware, confirm
+```
+
+Firmware pickers search the merged catalog (see
+[`docs/firmware-catalogs.md`](docs/firmware-catalogs.md)) by artifact id,
+version, and source — picking a remote entry downloads it on the spot,
+same as an explicit `catalogs download`.
+
 ## Documentation
 
 - [`docs/architecture.md`](docs/architecture.md) — layers and key decisions

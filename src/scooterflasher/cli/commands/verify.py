@@ -7,12 +7,13 @@ from pathlib import Path
 import click
 
 from scooterflasher.backend.errors import BackendError
-from scooterflasher.cli._backend import build_backend, resolve_adapter_config
+from scooterflasher.cli._backend import build_backend, resolve_or_pick_adapter_config
 from scooterflasher.cli._catalog import build_catalog_service
 from scooterflasher.cli._common import hardware_options
 from scooterflasher.cli._errors import wrap_exception
 from scooterflasher.cli._output import emit
-from scooterflasher.cli._resolve import resolve_profile, resolve_target
+from scooterflasher.cli._resolve import resolve_or_pick_profile, resolve_or_pick_target
+from scooterflasher.cli._wizard import is_interactive, pick_firmware_writes
 from scooterflasher.cli._writes import resolve_writes
 from scooterflasher.config.settings import load_settings
 from scooterflasher.exit_codes import ExitCode
@@ -28,7 +29,7 @@ from scooterflasher.registry.loader import DeviceRegistry
 @click.pass_context
 def verify(
     ctx: click.Context,
-    device: str,
+    device: str | None,
     target_id: str | None,
     adapter_kind: str | None,
     adapter_serial: str | None,
@@ -44,17 +45,22 @@ def verify(
     artifact_specs: tuple[str, ...],
 ) -> None:
     """Verify current target memory against selected artifacts without erasing."""
-    if not write_specs and not artifact_specs:
-        raise click.ClickException("pass at least one --write or --artifact to verify against")
-
     registry = DeviceRegistry.load_builtin()
-    profile = resolve_profile(registry, device)
-    target = resolve_target(profile, target_id)
+    profile = resolve_or_pick_profile(registry, device)
+    target = resolve_or_pick_target(profile, target_id)
     settings = load_settings()
     catalog_service = build_catalog_service(settings)
-    writes = resolve_writes(write_specs, artifact_specs, catalog_service)
 
-    adapter_config = resolve_adapter_config(
+    if not write_specs and not artifact_specs:
+        if not is_interactive():
+            raise click.ClickException("pass at least one --write or --artifact to verify against")
+        writes = pick_firmware_writes(catalog_service, target)
+        if not writes:
+            raise click.ClickException("no regions selected to verify")
+    else:
+        writes = resolve_writes(write_specs, artifact_specs, catalog_service)
+
+    adapter_config = resolve_or_pick_adapter_config(
         settings=settings,
         adapter_kind=adapter_kind,
         adapter_serial=adapter_serial,

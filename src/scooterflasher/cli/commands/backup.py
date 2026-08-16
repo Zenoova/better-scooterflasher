@@ -7,11 +7,11 @@ from pathlib import Path
 import click
 
 from scooterflasher.backend.errors import BackendError
-from scooterflasher.cli._backend import build_backend, resolve_adapter_config
+from scooterflasher.cli._backend import build_backend, resolve_or_pick_adapter_config
 from scooterflasher.cli._common import hardware_options
 from scooterflasher.cli._errors import wrap_exception
 from scooterflasher.cli._output import emit
-from scooterflasher.cli._resolve import resolve_profile, resolve_target
+from scooterflasher.cli._resolve import resolve_or_pick_profile, resolve_or_pick_target
 from scooterflasher.config import paths
 from scooterflasher.config.settings import load_settings
 from scooterflasher.flashops.backup import read_backup, write_backup
@@ -29,7 +29,7 @@ from scooterflasher.registry.loader import DeviceRegistry
 @click.pass_context
 def backup(
     ctx: click.Context,
-    device: str,
+    device: str | None,
     target_id: str | None,
     adapter_kind: str | None,
     adapter_serial: str | None,
@@ -45,10 +45,10 @@ def backup(
 ) -> None:
     """Create and validate a timestamped, hashed recovery backup."""
     registry = DeviceRegistry.load_builtin()
-    profile = resolve_profile(registry, device)
-    target = resolve_target(profile, target_id)
+    profile = resolve_or_pick_profile(registry, device)
+    target = resolve_or_pick_target(profile, target_id)
     settings = load_settings()
-    adapter_config = resolve_adapter_config(
+    adapter_config = resolve_or_pick_adapter_config(
         settings=settings,
         adapter_kind=adapter_kind,
         adapter_serial=adapter_serial,

@@ -17,7 +17,13 @@ def hardware_options(fn: _F) -> _F:
     """Options every command that talks to a target needs: which device/
     target to operate on and which adapter/interface to use."""
     fn = click.option(
-        "--device", required=True, help="Model id or alias (see 'scooterflasher devices list')."
+        "--device",
+        default=None,
+        help=(
+            "Model id or alias (see 'scooterflasher devices list'). "
+            "If omitted in an interactive terminal, an interactive picker is shown; "
+            "otherwise this is required."
+        ),
     )(fn)
     fn = click.option(
         "--target",

@@ -7,7 +7,8 @@ import click
 from scooterflasher.cli._catalog import build_catalog_service
 from scooterflasher.cli._errors import wrap_exception
 from scooterflasher.cli._output import emit
-from scooterflasher.cli._resolve import resolve_profile, resolve_target
+from scooterflasher.cli._resolve import resolve_or_pick_profile, resolve_or_pick_target
+from scooterflasher.cli._wizard import is_interactive, pick_flash_options
 from scooterflasher.cli._writes import resolve_writes
 from scooterflasher.config.settings import load_settings
 from scooterflasher.flashops.plan import FlashOptions, PlanError, build_plan
@@ -15,7 +16,11 @@ from scooterflasher.registry.loader import DeviceRegistry
 
 
 @click.command()
-@click.option("--device", required=True, help="Model id or alias.")
+@click.option(
+    "--device",
+    default=None,
+    help="Model id or alias. If omitted interactively, an interactive picker is shown.",
+)
 @click.option("--target", "target_id", default=None, help="Target id within the profile.")
 @click.option(
     "--write",
@@ -49,7 +54,7 @@ from scooterflasher.registry.loader import DeviceRegistry
 @click.pass_context
 def plan(
     ctx: click.Context,
-    device: str,
+    device: str | None,
     target_id: str | None,
     write_specs: tuple[str, ...],
     artifact_specs: tuple[str, ...],
@@ -62,21 +67,33 @@ def plan(
 ) -> None:
     """Produce a human- and machine-readable flash plan without touching the target."""
     registry = DeviceRegistry.load_builtin()
-    profile = resolve_profile(registry, device)
-    target = resolve_target(profile, target_id)
+    profile = resolve_or_pick_profile(registry, device)
+    target = resolve_or_pick_target(profile, target_id)
     settings = load_settings()
     catalog_service = build_catalog_service(settings)
 
-    writes = resolve_writes(write_specs, artifact_specs, catalog_service)
-    options = FlashOptions(
-        writes=writes,
-        mass_erase=mass_erase,
-        skip_backup=skip_backup,
-        force_hardware_mismatch=force_hardware_mismatch,
-        serial_number=serial_number,
-        activation=(activation == "true") if activation is not None else None,
-        mileage_km=mileage_km,
+    nothing_specified = (
+        not write_specs
+        and not artifact_specs
+        and not mass_erase
+        and not skip_backup
+        and serial_number is None
+        and activation is None
+        and mileage_km is None
     )
+    if nothing_specified and is_interactive():
+        options = pick_flash_options(catalog_service, target)
+    else:
+        writes = resolve_writes(write_specs, artifact_specs, catalog_service)
+        options = FlashOptions(
+            writes=writes,
+            mass_erase=mass_erase,
+            skip_backup=skip_backup,
+            force_hardware_mismatch=force_hardware_mismatch,
+            serial_number=serial_number,
+            activation=(activation == "true") if activation is not None else None,
+            mileage_km=mileage_km,
+        )
 
     try:
         flash_plan = build_plan(profile, target, options)

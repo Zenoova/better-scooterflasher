@@ -77,3 +77,11 @@ files = ["src/scooterflasher"]
 [[tool.mypy.overrides]]
 module = "scooterflasher.backend.openocd.*"
 warn_unused_ignores = true
+
+[[tool.mypy.overrides]]
+# InquirerPy's `inquirer` module exposes its prompt shortcuts (fuzzy/select/
+# confirm/text/number/checkbox) dynamically, which its own py.typed stubs
+# don't declare as static exports - this is a limitation of that package's
+# typing, not a real type error in our usage of it.
+module = "scooterflasher.cli._wizard"
+disable_error_code = ["attr-defined"]
