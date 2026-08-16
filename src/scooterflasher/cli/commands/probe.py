@@ -2,12 +2,85 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import click
 
-from scooterflasher.cli._output import NotYetImplemented
+from scooterflasher.backend.errors import BackendError
+from scooterflasher.cli._backend import build_backend, resolve_adapter_config
+from scooterflasher.cli._common import hardware_options
+from scooterflasher.cli._errors import wrap_exception
+from scooterflasher.cli._output import emit
+from scooterflasher.cli._resolve import resolve_profile, resolve_target
+from scooterflasher.config.settings import load_settings
+from scooterflasher.exit_codes import ExitCode
+from scooterflasher.registry.loader import DeviceRegistry
 
 
 @click.command()
-def probe() -> None:
+@hardware_options
+@click.pass_context
+def probe(
+    ctx: click.Context,
+    device: str,
+    target_id: str | None,
+    adapter_kind: str | None,
+    adapter_serial: str | None,
+    clock_khz: int | None,
+    gpio_chip: int | None,
+    gpio_swdio: int | None,
+    gpio_swclk: int | None,
+    gpio_reset: int | None,
+    custom_interface_cfg: Path | None,
+    openocd_path: str,
+    timeout: float,
+) -> None:
     """Connect read-only and display what is actually detectable on the target."""
-    raise NotYetImplemented("probe")
+    registry = DeviceRegistry.load_builtin()
+    profile = resolve_profile(registry, device)
+    target = resolve_target(profile, target_id)
+    settings = load_settings()
+    adapter_config = resolve_adapter_config(
+        settings=settings,
+        adapter_kind=adapter_kind,
+        adapter_serial=adapter_serial,
+        clock_khz=clock_khz,
+        gpio_chip=gpio_chip,
+        gpio_swdio=gpio_swdio,
+        gpio_swclk=gpio_swclk,
+        gpio_reset=gpio_reset,
+        custom_interface_cfg=custom_interface_cfg,
+    )
+    backend = build_backend(adapter_config, openocd_path=openocd_path, timeout=timeout)
+
+    try:
+        probe_result = backend.probe()
+        identify_result = backend.identify(target) if probe_result.connected else None
+    except BackendError as exc:
+        raise wrap_exception(exc) from exc
+    finally:
+        backend.disconnect()
+
+    data = {
+        "model_id": profile.model_id,
+        "target_id": target.id,
+        "adapter": adapter_config.kind.value,
+        "connected": probe_result.connected,
+        "adapter_description": probe_result.adapter_description,
+        "detected_chip_id": identify_result.detected_chip_id if identify_result else None,
+        "matches_expected": identify_result.matches_expected if identify_result else None,
+    }
+    lines = [
+        f"model:            {profile.model_id}",
+        f"target:           {target.id}",
+        f"adapter:          {adapter_config.kind.value}",
+        f"connected:        {probe_result.connected}",
+        f"adapter info:     {probe_result.adapter_description}",
+    ]
+    if identify_result is not None:
+        lines.append(f"detected chip id: {identify_result.detected_chip_id}")
+        lines.append(f"matches expected: {identify_result.matches_expected}")
+    emit(ctx, data, "\n".join(lines))
+
+    if not probe_result.connected:
+        ctx.exit(int(ExitCode.CONNECTION_ERROR))
