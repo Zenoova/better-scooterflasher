@@ -27,3 +27,6 @@ htmlcov/
 *.hex
 *.log
 scooterflasher-diagnostics-*.zip
+
+# ...except committed golden test fixtures, which are synthetic binary data.
+!tests/fixtures/**/*.bin
