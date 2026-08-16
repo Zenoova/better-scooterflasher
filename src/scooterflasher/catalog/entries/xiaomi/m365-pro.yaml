@@ -1,0 +1,53 @@
+model_id: xiaomi-m365-pro
+name: "Xiaomi Mi Electric Scooter Pro"
+versions:
+  - kind: ble
+    version: "0.9.0"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/pro/BLE/0.9.0.bin
+    sha256: "b15451a8fa1638028cb38af3c31019682fc2c51c4e5dc47c7d5c5600f9fe6062"
+  - kind: ble
+    version: "1.1.0"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/pro/BLE/1.1.0.bin
+    sha256: "c5ebab43f3dc1fce596dabb6be8254660fec892b1657e2ed004eee3647cc6894"
+  - kind: ble
+    version: "1.2.2"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/pro/BLE/1.2.2.bin
+    sha256: "22dd60c854f052ace6649433855eed3bf13dfbcc79b4d1b1bec9a135b99c04a2"
+  - kind: ble
+    version: "1.2.5"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/pro/BLE/1.2.5.bin
+    sha256: "6fa691d76513d645b8bf6ff5d1c88109c2f857ef03a7baa11e68af28941eda9f"
+  - kind: bms
+    version: "1.1.6"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/pro/BMS/1.1.6.bin
+    sha256: "38190d5f8eede087c782245b2b61b06ca8d797197178838c07d53d78737e3c03"
+  - kind: bms
+    version: "1.2.6"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/pro/BMS/1.2.6.bin
+    sha256: "9635b4cdf4e779ad83a75a777ddbc7879a7e1304d8ff79e857cdd84fbfb7eb2d"
+  - kind: drv
+    version: "1.5.2"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/pro/DRV/1.5.2.bin
+    sha256: "0fc58ffa6dcf3da83c32103df153aeb6d4d9ae942a0b5b5cd147676ce036f222"
+  - kind: drv
+    version: "1.5.5"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/pro/DRV/1.5.5.bin
+    sha256: "2ff518ec759ca155c438b2d07c813f869fbc18afaeb65d19c55bd67f9ea057f7"
+  - kind: drv
+    version: "1.6.0"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/pro/DRV/1.6.0.bin
+    sha256: "fcc50ed7e6d00d858accf26dfc8c36360d807921f39ddcf1781b51b6ca97f0df"
+  - kind: drv
+    version: "1.7.1"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/pro/DRV/1.7.1.bin
+    sha256: "078b1a1bd6a5956102d1a4be5b0ca75315afda12012b95c64686143b0ec0a173"
