@@ -58,9 +58,9 @@ def _target() -> Target:
     )
 
 
-def _rule(target: Target) -> SerialNumberRule:
+def _rule(target: Target, *, pattern: str | None = None) -> SerialNumberRule:
     return SerialNumberRule(
-        target_id=target.id, region="userdata", offset=SN_OFFSET, length=SN_LENGTH
+        target_id=target.id, region="userdata", offset=SN_OFFSET, length=SN_LENGTH, pattern=pattern
     )
 
 
@@ -230,6 +230,45 @@ def test_userdata_change_without_a_serial_number_rule_fails_clearly(tmp_path: Pa
         )
     assert isinstance(excinfo.value.cause, UserDataUnavailableError)
     assert "no serial-number rule" in str(excinfo.value.cause)
+
+
+def test_serial_not_matching_the_profile_pattern_fails_clearly(tmp_path: Path) -> None:
+    # Same per-brand serial format V1 validated before touching hardware
+    # (e.g. Ninebot: 14 uppercase-alnum chars) - now enforced here too.
+    target = _target()
+    profile = _profile(target, rule=_rule(target, pattern=r"^[A-Z0-9]{14}$"))
+    backend = _seeded_backend(target, serial="OLD00000000001", mileage_km=0.0, activated=False)
+
+    options = FlashOptions(serial_number="not-the-right-format")
+    with pytest.raises(FlashOperationFailed) as excinfo:
+        _run(
+            profile,
+            target,
+            backend,
+            options,
+            tmp_path,
+            frozenset({EXPERIMENTAL, "serial_number_change"}),
+        )
+    assert "does not match the expected format" in str(excinfo.value.cause)
+
+
+def test_serial_matching_the_profile_pattern_succeeds(tmp_path: Path) -> None:
+    target = _target()
+    profile = _profile(target, rule=_rule(target, pattern=r"^[A-Z0-9]{14}$"))
+    backend = _seeded_backend(target, serial="OLD00000000001", mileage_km=0.0, activated=False)
+
+    options = FlashOptions(serial_number="N4GSD0000C0001")
+    report = _run(
+        profile,
+        target,
+        backend,
+        options,
+        tmp_path,
+        frozenset({EXPERIMENTAL, "serial_number_change"}),
+    )
+
+    assert report.status == OperationStatus.SUCCEEDED
+    assert _read_userdata(backend, target).serial == "N4GSD0000C0001"
 
 
 def test_mass_erase_with_userdata_change_keeps_the_patch_not_the_backup(tmp_path: Path) -> None:

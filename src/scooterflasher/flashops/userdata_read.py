@@ -16,13 +16,14 @@ never disagree about offsets.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 
 from scooterflasher.backend.base import ProgrammingBackend
 from scooterflasher.domain.models import MemoryRegion, ScooterProfile, SerialNumberRule, Target
 from scooterflasher.flashops.plan import WriteRequest
 from scooterflasher.userdata import esc
-from scooterflasher.userdata.errors import UserDataError
+from scooterflasher.userdata.errors import InvalidFieldError, UserDataError
 
 
 class UserDataUnavailableError(Exception):
@@ -85,9 +86,24 @@ def build_esc_userdata_patch(
     userdata blob, or ``userdata.esc.create_blank()`` when there's
     nothing to preserve) with the given field changes. Every byte of
     ``base`` outside the changed fields is preserved unchanged.
+
+    Validates ``serial`` against ``profile.serial_number_rule.pattern``
+    when the rule sets one - V1 rejected a malformed serial (wrong
+    length/format per brand) before ever touching hardware; V2 modeled
+    that same per-profile pattern in the registry but never enforced it
+    until now.
     """
     resolved = _resolve_esc_userdata_region(profile, target)
     try:
+        if (
+            serial is not None
+            and resolved.rule.pattern is not None
+            and re.fullmatch(resolved.rule.pattern, serial) is None
+        ):
+            raise InvalidFieldError(
+                f"serial {serial!r} does not match the expected format "
+                f"{resolved.rule.pattern!r} for {profile.model_id!r}"
+            )
         patched = esc.serialize(
             base,
             sn_offset=resolved.rule.offset,

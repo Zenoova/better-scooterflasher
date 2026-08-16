@@ -44,6 +44,12 @@ ACTIVATION_VALUE = 8
 UID_OFFSET = 436
 UID_LENGTH = 12
 
+# V1's flash_esc() rejected anything outside this range as an obvious typo
+# before ever touching hardware (core.py: "Mileage must be between 0 and
+# 30000km"); kept as a sanity bound here rather than only the raw
+# uint32-milliseconds overflow check below.
+MAX_MILEAGE_KM = 30000
+
 
 @dataclass(frozen=True)
 class EscUserData:
@@ -151,8 +157,8 @@ def serialize(
         buf[sn_offset : sn_offset + sn_length] = encoded.ljust(sn_length, b"\x00")
 
     if mileage_km is not None:
-        if mileage_km < 0:
-            raise InvalidFieldError("mileage_km must be >= 0")
+        if mileage_km < 0 or mileage_km > MAX_MILEAGE_KM:
+            raise InvalidFieldError(f"mileage_km must be between 0 and {MAX_MILEAGE_KM}")
         ms = round(mileage_km * 1000)
         if ms >= 2**32:
             raise InvalidFieldError(f"mileage_km {mileage_km} is out of range")
