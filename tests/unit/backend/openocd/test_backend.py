@@ -193,6 +193,60 @@ def test_unlock_uses_family_specific_command(target: Target) -> None:
     assert "nrf51 mass_erase 0" in captured[0]
 
 
+def test_allow_clone_chip_wildcards_the_tap_id_for_stm32f1(target: Target) -> None:
+    stm32_target = Target(
+        id="stm32-test",
+        mcu=MCUVariant(
+            name="STM32F103",
+            family="STM32F1",
+            core="Cortex-M3",
+            flash_size_bytes=131072,
+            ram_size_bytes=20480,
+            page_size_bytes=1024,
+        ),
+        regions=(MemoryRegion(name="firmware", kind=RegionKind.FIRMWARE, start=0, length=1024),),
+    )
+    captured = []
+
+    def factory(argv, **kwargs):  # noqa: ANN001, ANN003
+        captured.append(" ".join(argv))
+        return RecordingFakeProcess(b"", 0)
+
+    backend = _backend(popen_factory=factory, allow_clone_chip=True)
+    backend.unlock(stm32_target)
+    assert "set CPUTAPID 0" in captured[0]
+
+
+def test_allow_clone_chip_defaults_off(target: Target) -> None:
+    stm32_target = Target(
+        id="stm32-test",
+        mcu=MCUVariant(
+            name="STM32F103",
+            family="STM32F1",
+            core="Cortex-M3",
+            flash_size_bytes=131072,
+            ram_size_bytes=20480,
+            page_size_bytes=1024,
+        ),
+        regions=(MemoryRegion(name="firmware", kind=RegionKind.FIRMWARE, start=0, length=1024),),
+    )
+    captured = []
+
+    def factory(argv, **kwargs):  # noqa: ANN001, ANN003
+        captured.append(" ".join(argv))
+        return RecordingFakeProcess(b"", 0)
+
+    backend = _backend(popen_factory=factory)
+    backend.unlock(stm32_target)
+    assert "set CPUTAPID 0" not in captured[0]
+
+
+def test_allow_clone_chip_unsupported_for_nrf51_fails_closed(target: Target) -> None:
+    backend = _backend(popen_factory=make_factory(), allow_clone_chip=True)
+    with pytest.raises(UnsupportedCombinationError):
+        backend.unlock(target)
+
+
 def test_unlock_unknown_family_fails_closed() -> None:
     unknown_target = Target(
         id="unknown-mcu",

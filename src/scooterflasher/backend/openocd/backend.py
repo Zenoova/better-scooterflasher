@@ -41,18 +41,20 @@ class OpenOCDBackend(ProgrammingBackend):
         adapter_config: AdapterConfig,
         openocd_path: str = "openocd",
         timeout: float = 60.0,
+        allow_clone_chip: bool = False,
         popen_factory: PopenFactory = subprocess.Popen,
     ) -> None:
         self.adapter_config = adapter_config
         self.openocd_path = openocd_path
         self.timeout = timeout
+        self.allow_clone_chip = allow_clone_chip
         self.popen_factory = popen_factory
         self._connected = True
 
     def _run(self, target: Target, extra_commands: list[str], *, halt_first: bool) -> RunResult:
         argv = [self.openocd_path]
         argv += interface_commands(self.adapter_config)
-        argv += target_config_commands(target.mcu.family)
+        argv += target_config_commands(target.mcu.family, allow_clone_chip=self.allow_clone_chip)
         argv += ["-c", "init"]
         if halt_first:
             argv += ["-c", "reset halt"]
