@@ -1,0 +1,18 @@
+model_id: ninebot-f2
+name: "Ninebot F2"
+versions:
+  - kind: bms
+    version: "1.2.1"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/f2/BMS/1.2.1.bin
+    sha256: "65b94f59f29e1e4d996669b59e92985263ea07b92c707e8b0b9a6d587816fd88"
+  - kind: drv
+    version: "1.4.15-compat"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/f2/DRV/1.4.15%20%28Compat%29.bin
+    sha256: "23d932814d844b244c371435a55898d46d240dbe31f2f067fd1d96f05c459910"
+  - kind: drv
+    version: "1.7.8-compat"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/f2/DRV/1.7.8%20%28Compat%29.bin
+    sha256: "254b3b3e34d66e07e15b986d76c6e961be10e2233779a11770318a1023e586e5"
