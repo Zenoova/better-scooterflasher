@@ -1,0 +1,48 @@
+model_id: ninebot-f-series
+name: "Ninebot F-series"
+versions:
+  - kind: ble
+    version: "3.0.7"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/f/BLE/3.0.7.bin
+    sha256: "bba631fc2805e4d594ebd734f0a5fb0ca0602b92bd1836f5213568248a85c0e2"
+  - kind: drv
+    version: "5.3.3"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/f/DRV/5.3.3.bin
+    sha256: "694f1be9fddec899ca7abff61e2b4c5da6d7dce72106576353789baef6796c54"
+  - kind: drv
+    version: "5.3.4"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/f/DRV/5.3.4.bin
+    sha256: "4a74d22fe9e655346aa3e14c4b270746528b840134cd9969ca3b34179d643af7"
+  - kind: drv
+    version: "5.3.6"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/f/DRV/5.3.6.bin
+    sha256: "790da1524b7d8b8564c96fcf3ae9b471cf89968bedf1644c3b4711c59c2a3c34"
+  - kind: drv
+    version: "5.3.7"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/f/DRV/5.3.7.bin
+    sha256: "bd28d3f1e3c6feab3a6ea8cdc42f0b7f24ec7484938c88b892a90749bc982126"
+  - kind: drv
+    version: "5.4.8"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/f/DRV/5.4.8.bin
+    sha256: "4c3b4865b2dece551d2acd1557a188f1cc0d25b62cf283b0ca18beb92092affa"
+  - kind: drv
+    version: "5.4.9"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/f/DRV/5.4.9.bin
+    sha256: "3356886d40a512e8ac9344c97a15affd3bd9cdef608a6a2765b0bcfd8d082a25"
+  - kind: drv
+    version: "5.8.4-compat"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/f/DRV/5.8.4%20%28Compat%29.bin
+    sha256: "74f02813ddf959e9d86e71ce72ec86b9ce2ec55687266d5abfe8e0cb4be60d5e"
+  - kind: drv
+    version: "5.8.14-compat"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/f/DRV/5.8.14%20%28Compat%29.bin
+    sha256: "03c0d6fbfa978182009f8b1c97a7193c901d6c72e505d377cd9713bff86096f0"
