@@ -99,3 +99,51 @@ def test_catalogs_list_text_output(tmp_path: Path, monkeypatch) -> None:
     assert result.exit_code == 0
     assert "sources" in result.output
     assert "builtin" in result.output
+
+
+def test_catalogs_list_shows_mirror_labels(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setenv("SCOOTERFLASHER_HOME", str(tmp_path))
+    local_dir = tmp_path / "my-firmware"
+    local_dir.mkdir(parents=True)
+    data = b"\x01" * 16
+    index = {
+        "artifacts": [
+            {
+                "artifact_id": "remote-fw-1.0.0",
+                "version": "1.0.0",
+                "compatible_model_ids": ["ninebot-g2"],
+                "compatible_target_ids": ["ninebot-g2-esc"],
+                "region_kind": "firmware",
+                "size_bytes": len(data),
+                "sha256": hashlib.sha256(data).hexdigest(),
+                "license": "unknown",
+                "support_status": "experimental",
+                "mirrors": ["https://github.com/scooterhacking/firmware/raw/main/x.bin"],
+            }
+        ]
+    }
+    (local_dir / "catalog.json").write_text(json.dumps(index))
+    _write_settings_with_local_source(tmp_path / "config", local_dir)
+
+    result = CliRunner().invoke(cli, ["catalogs", "list"])
+    assert result.exit_code == 0
+    assert "Github.com (scooterhacking/firmware)" in result.output
+
+
+def test_catalogs_download_unknown_artifact_fails_clearly(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setenv("SCOOTERFLASHER_HOME", str(tmp_path))
+    result = CliRunner().invoke(cli, ["catalogs", "download", "not-a-real-artifact"])
+    assert result.exit_code != 0
+    assert "unknown artifact_id" in result.output
+
+
+def test_catalogs_download_local_artifact_returns_local_path(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setenv("SCOOTERFLASHER_HOME", str(tmp_path))
+    local_dir = tmp_path / "my-firmware"
+    _write_local_catalog(local_dir, "my-fw-1.0.0", b"\x01" * 32)
+    _write_settings_with_local_source(tmp_path / "config", local_dir)
+
+    result = CliRunner().invoke(cli, ["--json", "catalogs", "download", "my-fw-1.0.0"])
+    assert result.exit_code == 0, result.output
+    payload = json.loads(result.output)
+    assert payload["path"] == str(local_dir / "fw.bin")

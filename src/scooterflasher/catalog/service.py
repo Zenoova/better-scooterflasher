@@ -10,7 +10,11 @@ from collections.abc import Callable
 from importlib import resources
 from pathlib import Path
 
-from scooterflasher.catalog.errors import ArtifactNotCachedError, ChecksumMismatchError
+from scooterflasher.catalog.errors import (
+    AllMirrorsFailedError,
+    ArtifactNotCachedError,
+    DownloadError,
+)
 from scooterflasher.catalog.index import CatalogEntry, load_source_from_directory
 from scooterflasher.catalog.models import ArtifactConflict, CatalogSourceConfig
 from scooterflasher.catalog.transport import DEFAULT_MAX_BYTES, http_get
@@ -112,23 +116,39 @@ class CatalogService:
         if entry.local_path is not None and entry.local_path.exists():
             return entry.local_path
 
-        if not entry.download_url:
+        if not entry.mirrors:
             raise ArtifactNotCachedError(
                 f"artifact {entry.artifact.artifact_id!r} has no local file and no "
-                "download_url; it cannot be resolved offline"
+                "mirrors configured; it cannot be resolved offline"
             )
 
-        data = fetch(entry.download_url)
-        if len(data) > max_bytes:
-            raise ArtifactNotCachedError(
-                f"downloaded {len(data)} bytes for {entry.artifact.artifact_id!r}, "
-                f"exceeding max_bytes={max_bytes}"
-            )
-        digest = hashlib.sha256(data).hexdigest()
-        if digest != entry.artifact.sha256:
-            raise ChecksumMismatchError(
-                f"downloaded artifact {entry.artifact.artifact_id!r} sha256={digest} "
-                f"does not match catalog sha256={entry.artifact.sha256}"
+        data: bytes | None = None
+        failures: list[str] = []
+        for mirror_url in entry.mirrors:
+            try:
+                candidate = fetch(mirror_url)
+            except DownloadError as exc:
+                failures.append(f"{mirror_url}: {exc}")
+                continue
+            if len(candidate) > max_bytes:
+                failures.append(
+                    f"{mirror_url}: {len(candidate)} bytes exceeds max_bytes={max_bytes}"
+                )
+                continue
+            digest = hashlib.sha256(candidate).hexdigest()
+            if digest != entry.artifact.sha256:
+                failures.append(
+                    f"{mirror_url}: sha256={digest} does not match "
+                    f"catalog sha256={entry.artifact.sha256}"
+                )
+                continue
+            data = candidate
+            break
+
+        if data is None:
+            raise AllMirrorsFailedError(
+                f"every mirror failed for artifact {entry.artifact.artifact_id!r}: "
+                + "; ".join(failures)
             )
 
         dest_dir = self.cache_base / "artifacts" / entry.source_name

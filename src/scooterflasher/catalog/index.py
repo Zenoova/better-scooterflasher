@@ -27,7 +27,7 @@ class CatalogEntry:
     artifact: FirmwareArtifact
     source_name: str
     local_path: Path | None = None
-    download_url: str | None = None
+    mirrors: tuple[str, ...] = ()
 
 
 def _load_raw(path: Path) -> Any:
@@ -60,7 +60,13 @@ def parse_index(
     for i, raw in enumerate(data["artifacts"]):
         raw = dict(raw)
         file_rel = raw.pop("file", None)
-        download_url = raw.pop("download_url", None)
+        mirrors_raw = raw.pop("mirrors", None) or []
+        if isinstance(mirrors_raw, str):
+            raise CatalogParseError(
+                f"source {source_name!r} artifact #{i}: 'mirrors' must be a list of URLs, "
+                "not a single string"
+            )
+        mirrors = tuple(mirrors_raw)
         raw["origin"] = source_name
 
         try:
@@ -79,7 +85,7 @@ def parse_index(
                 artifact=artifact,
                 source_name=source_name,
                 local_path=local_path,
-                download_url=download_url,
+                mirrors=mirrors,
             )
         )
     return entries

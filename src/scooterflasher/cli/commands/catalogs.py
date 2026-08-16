@@ -5,6 +5,7 @@ from __future__ import annotations
 import click
 
 from scooterflasher.catalog.errors import CatalogError
+from scooterflasher.catalog.sources import format_source_label
 from scooterflasher.cli._catalog import build_catalog_service
 from scooterflasher.cli._errors import wrap_exception
 from scooterflasher.cli._output import emit
@@ -37,6 +38,7 @@ def catalogs_list(ctx: click.Context) -> None:
         }
         for s in sorted(service.sources, key=lambda s: (-s.priority, s.name))
     ]
+    sorted_entries = sorted(merged.values(), key=lambda e: e.artifact.artifact_id)
     artifact_rows = [
         {
             "artifact_id": e.artifact.artifact_id,
@@ -44,19 +46,23 @@ def catalogs_list(ctx: click.Context) -> None:
             "version": e.artifact.version,
             "support_status": e.artifact.support_status.value,
             "available": e.local_path is not None and e.local_path.exists(),
+            "mirrors": [{"url": u, "label": format_source_label(u)} for u in e.mirrors],
         }
-        for e in sorted(merged.values(), key=lambda e: e.artifact.artifact_id)
+        for e in sorted_entries
     ]
     conflict_rows = [c.model_dump() for c in conflicts]
 
     lines = ["sources (highest precedence first):"]
     lines += [f"  - {s['name']} ({s['kind']}, priority={s['priority']})" for s in source_rows]
     lines.append(f"artifacts ({len(artifact_rows)}):")
-    lines += [
-        f"  - {a['artifact_id']} v{a['version']} from {a['source']} "
-        f"[{a['support_status']}]{'' if a['available'] else ' (not downloaded)'}"
-        for a in artifact_rows
-    ]
+    for entry in sorted_entries:
+        available = entry.local_path is not None and entry.local_path.exists()
+        lines.append(
+            f"  - {entry.artifact.artifact_id} v{entry.artifact.version} from "
+            f"{entry.source_name} [{entry.artifact.support_status.value}]"
+            f"{'' if available else ' (not downloaded)'}"
+        )
+        lines += [f"      mirror: {format_source_label(u)}" for u in entry.mirrors]
     if conflict_rows:
         lines.append("conflicts:")
         lines += [f"  - {c['reason']}" for c in conflict_rows]
@@ -82,6 +88,32 @@ def catalogs_update(ctx: click.Context, source_name: str) -> None:
     except ValueError as exc:
         raise click.ClickException(str(exc)) from exc
     emit(ctx, {"source": source_name, "index_path": str(path)}, f"updated {source_name}: {path}")
+
+
+@catalogs.command("download")
+@click.argument("artifact_id")
+@click.pass_context
+def catalogs_download(ctx: click.Context, artifact_id: str) -> None:
+    """Download one artifact's bytes (trying each mirror in order) into the local cache."""
+    settings = load_settings()
+    service = build_catalog_service(settings)
+    try:
+        merged, _conflicts = service.load_all()
+    except CatalogError as exc:
+        raise wrap_exception(exc) from exc
+
+    entry = merged.get(artifact_id)
+    if entry is None:
+        raise click.ClickException(
+            f"unknown artifact_id {artifact_id!r}; run 'scooterflasher catalogs list'"
+        )
+
+    try:
+        path = service.download_artifact(entry)
+    except CatalogError as exc:
+        raise wrap_exception(exc) from exc
+
+    emit(ctx, {"artifact_id": artifact_id, "path": str(path)}, f"downloaded {artifact_id}: {path}")
 
 
 @catalogs.command("validate")

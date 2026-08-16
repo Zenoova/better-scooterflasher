@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from scooterflasher.catalog.errors import ArtifactNotCachedError, ChecksumMismatchError
+from scooterflasher.catalog.errors import AllMirrorsFailedError, ArtifactNotCachedError
 from scooterflasher.catalog.index import CatalogEntry
 from scooterflasher.catalog.models import CatalogSourceConfig
 from scooterflasher.catalog.service import CatalogService
@@ -97,7 +97,7 @@ def test_disabled_source_is_ignored(tmp_path: Path) -> None:
     assert merged == {}
 
 
-def _entry_with_url(sha256: str, size: int, url: str) -> CatalogEntry:
+def _entry_with_mirrors(sha256: str, size: int, mirrors: tuple[str, ...]) -> CatalogEntry:
     artifact = FirmwareArtifact(
         artifact_id="remote-fw",
         origin="remote-source",
@@ -111,14 +111,14 @@ def _entry_with_url(sha256: str, size: int, url: str) -> CatalogEntry:
         support_status=SupportStatus.EXPERIMENTAL,
     )
     return CatalogEntry(
-        artifact=artifact, source_name="remote-source", local_path=None, download_url=url
+        artifact=artifact, source_name="remote-source", local_path=None, mirrors=mirrors
     )
 
 
 def test_download_artifact_verifies_checksum_and_caches(tmp_path: Path) -> None:
     data = b"\xaa\xbb\xcc\xdd" * 4
     digest = hashlib.sha256(data).hexdigest()
-    entry = _entry_with_url(digest, len(data), "https://example.invalid/remote-fw.bin")
+    entry = _entry_with_mirrors(digest, len(data), ("https://example.invalid/remote-fw.bin",))
 
     service = CatalogService(sources=[], cache_base=tmp_path / "cache")
     dest = service.download_artifact(entry, fetch=lambda _url: data)
@@ -130,14 +130,33 @@ def test_download_artifact_verifies_checksum_and_caches(tmp_path: Path) -> None:
 def test_download_artifact_rejects_checksum_mismatch(tmp_path: Path) -> None:
     real_data = b"\x01" * 16
     wrong_digest = hashlib.sha256(b"different").hexdigest()
-    entry = _entry_with_url(wrong_digest, len(real_data), "https://example.invalid/x.bin")
+    entry = _entry_with_mirrors(wrong_digest, len(real_data), ("https://example.invalid/x.bin",))
 
     service = CatalogService(sources=[], cache_base=tmp_path / "cache")
-    with pytest.raises(ChecksumMismatchError):
+    with pytest.raises(AllMirrorsFailedError, match="sha256"):
         service.download_artifact(entry, fetch=lambda _url: real_data)
 
 
-def test_download_artifact_without_url_or_local_path_raises(tmp_path: Path) -> None:
+def test_download_artifact_falls_back_to_second_mirror(tmp_path: Path) -> None:
+    data = b"\x01" * 16
+    digest = hashlib.sha256(data).hexdigest()
+    entry = _entry_with_mirrors(
+        digest, len(data), ("https://example.invalid/broken.bin", "https://example.invalid/ok.bin")
+    )
+
+    def fetch(url: str) -> bytes:
+        if url.endswith("broken.bin"):
+            from scooterflasher.catalog.errors import DownloadError
+
+            raise DownloadError("simulated network failure")
+        return data
+
+    service = CatalogService(sources=[], cache_base=tmp_path / "cache")
+    dest = service.download_artifact(entry, fetch=fetch)
+    assert dest.read_bytes() == data
+
+
+def test_download_artifact_without_mirrors_or_local_path_raises(tmp_path: Path) -> None:
     artifact = FirmwareArtifact(
         artifact_id="nowhere",
         origin="x",
@@ -150,7 +169,7 @@ def test_download_artifact_without_url_or_local_path_raises(tmp_path: Path) -> N
         license="unknown",
         support_status=SupportStatus.UNKNOWN,
     )
-    entry = CatalogEntry(artifact=artifact, source_name="x", local_path=None, download_url=None)
+    entry = CatalogEntry(artifact=artifact, source_name="x", local_path=None, mirrors=())
     service = CatalogService(sources=[], cache_base=tmp_path / "cache")
     with pytest.raises(ArtifactNotCachedError):
         service.download_artifact(entry, fetch=lambda _url: b"")
@@ -195,7 +214,7 @@ def test_remote_source_used_only_after_update(tmp_path: Path) -> None:
     index_bytes = (remote_dir / "catalog.json").read_bytes()
     service.update_remote_index("community", fetch=lambda _url: index_bytes)
     # The update wrote catalog.json into the cache dir but not fw.bin; that's
-    # fine, download_artifact()/its download_url would resolve the bytes
+    # fine, download_artifact() and its mirrors would resolve the bytes
     # separately. Here we only assert the index becomes visible after update.
     import shutil
 

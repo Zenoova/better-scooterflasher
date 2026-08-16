@@ -26,3 +26,7 @@ class ArtifactNotCachedError(CatalogError):
 class DownloadError(CatalogError):
     """An explicit artifact download failed (timeout, retries exhausted,
     oversized response, or a checksum mismatch after transfer)."""
+
+
+class AllMirrorsFailedError(CatalogError):
+    """Every configured mirror for an artifact failed to download."""

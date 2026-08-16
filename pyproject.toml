@@ -27,6 +27,7 @@ dependencies = [
     "pydantic>=2.6,<3",
     "PyYAML>=6.0,<7",
     "platformdirs>=4.2,<5",
+    "InquirerPy>=0.3.4,<0.4",
 ]
 
 [project.urls]

@@ -326,7 +326,12 @@ class ScooterProfile(_Model):
 
 
 class FirmwareArtifact(_Model):
-    """A single catalogued firmware/bootloader/softdevice/userdata binary."""
+    """A single catalogued firmware/bootloader/softdevice/userdata binary.
+
+    Where to actually fetch the bytes from (possibly several mirrors) is
+    catalog-layer information, not a domain fact — see
+    ``scooterflasher.catalog.index.CatalogEntry.mirrors``.
+    """
 
     artifact_id: str
     origin: str
@@ -339,7 +344,6 @@ class FirmwareArtifact(_Model):
     license: str
     support_status: SupportStatus
     signature: str | None = None
-    source_url: str | None = None
     notes: str = ""
 
     @field_validator("version")
