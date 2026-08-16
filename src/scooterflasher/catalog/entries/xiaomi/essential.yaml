@@ -1,0 +1,43 @@
+model_id: xiaomi-essential
+name: "Xiaomi Mi Electric Scooter Essential (Lite)"
+versions:
+  - kind: ble
+    version: "1.2.9"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/lite/BLE/1.2.9.bin
+    sha256: "693b13514fe37907effef831e00a6523d9ba1c9a601be2e2c1215a0465e3431c"
+  - kind: ble
+    version: "1.3.4"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/lite/BLE/1.3.4.bin
+    sha256: "dd4455360e3a76008fb53f9f87ca3feb4f36a05130740a3298ba1b2daeda720e"
+  - kind: bms
+    version: "1.2.8"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/lite/BMS/BMS128.bin
+    sha256: "f7b386f16ab2fe9d963b3ba4866f492997c95154b2b8f3b738dd4f70554246e8"
+  - kind: bms
+    version: "1.4.1"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/lite/BMS/BMS141.bin
+    sha256: "9264a96fb2bd87e5294d5eccccea30f89dc042f888c9ed0eb89deef5ef1016b4"
+  - kind: drv
+    version: "2.1.8"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/lite/DRV/2.1.8.bin
+    sha256: "99c6823cae2a95526d83ac0d434a046707ea9119fbdd3c11fbae9e75174d1cd9"
+  - kind: drv
+    version: "2.3.1"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/lite/DRV/2.3.1.bin
+    sha256: "f0ede54afba4b34e9d2390f9bcb576396f075823bf93e0dbfabfae5b63ab66d0"
+  - kind: drv
+    version: "2.4.5"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/lite/DRV/2.4.5.bin
+    sha256: "d47501a7315b4a24be4426ce251ebc4325a08800a62703135740ee335ec88cec"
+  - kind: drv
+    version: "2.4.5-downgrade"
+    urls:
+      - https://raw.githubusercontent.com/scooterhacking/firmware/master/lite/DRV/2.4.5%20%28Downgrade%29.bin
+    sha256: "781b99eea82ba31e0259efa55aa993cea163047dfe9dd3bbd651dc70469a1888"
