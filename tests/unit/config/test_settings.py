@@ -12,8 +12,6 @@ def test_load_settings_returns_defaults_when_no_file_exists(tmp_path: Path, monk
     monkeypatch.setenv("SCOOTERFLASHER_HOME", str(tmp_path))
     settings = load_settings()
     assert settings.default_adapter == AdapterKind.AUTO
-    assert len(settings.catalog_sources) == 1
-    assert settings.catalog_sources[0].name == "builtin"
 
 
 def test_save_then_load_round_trips(tmp_path: Path, monkeypatch) -> None:

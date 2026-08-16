@@ -58,10 +58,10 @@ exactly as documented for scripts and CI, where no terminal is attached.
 scooterflasher plan   # fuzzy-search a model, pick a target, browse firmware, confirm
 ```
 
-Firmware pickers search the merged catalog (see
-[`docs/firmware-catalogs.md`](docs/firmware-catalogs.md)) by artifact id,
-version, and source — picking a remote entry downloads it on the spot,
-same as an explicit `catalogs download`.
+Firmware pickers search the bundled catalog (see
+[`docs/firmware-catalogs.md`](docs/firmware-catalogs.md)) for the current
+model's `drv`/`ble` firmware by version and mirror — picking one downloads
+it on the spot, same as an explicit `catalogs download`.
 
 ## Documentation
 

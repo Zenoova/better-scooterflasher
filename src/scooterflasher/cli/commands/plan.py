@@ -10,7 +10,6 @@ from scooterflasher.cli._output import emit
 from scooterflasher.cli._resolve import resolve_or_pick_profile, resolve_or_pick_target
 from scooterflasher.cli._wizard import is_interactive, pick_flash_options
 from scooterflasher.cli._writes import resolve_writes
-from scooterflasher.config.settings import load_settings
 from scooterflasher.flashops.plan import FlashOptions, PlanError, build_plan
 from scooterflasher.registry.loader import DeviceRegistry
 
@@ -32,7 +31,7 @@ from scooterflasher.registry.loader import DeviceRegistry
     "--artifact",
     "artifact_specs",
     multiple=True,
-    help="REGION=ARTIFACT_ID: write a cached catalog artifact to a region.",
+    help="REGION=KIND:VERSION (kind: drv|ble|bms): download and write a cataloged firmware.",
 )
 @click.option(
     "--mass-erase", is_flag=True, help="Erase the whole target, not just written regions."
@@ -69,8 +68,7 @@ def plan(
     registry = DeviceRegistry.load_builtin()
     profile = resolve_or_pick_profile(registry, device)
     target = resolve_or_pick_target(profile, target_id)
-    settings = load_settings()
-    catalog_service = build_catalog_service(settings)
+    catalog_service = build_catalog_service()
 
     nothing_specified = (
         not write_specs
@@ -82,9 +80,9 @@ def plan(
         and mileage_km is None
     )
     if nothing_specified and is_interactive():
-        options = pick_flash_options(catalog_service, target)
+        options = pick_flash_options(catalog_service, profile.model_id, target)
     else:
-        writes = resolve_writes(write_specs, artifact_specs, catalog_service)
+        writes = resolve_writes(write_specs, artifact_specs, profile.model_id, catalog_service)
         options = FlashOptions(
             writes=writes,
             mass_erase=mass_erase,

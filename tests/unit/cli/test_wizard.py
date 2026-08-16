@@ -15,10 +15,10 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from scooterflasher.catalog.index import CatalogEntry
+from scooterflasher.catalog.models import FirmwareVersionEntry, ModelFirmwareCatalog
 from scooterflasher.cli import _wizard
-from scooterflasher.domain.enums import AdapterKind, RegionKind, SupportStatus
-from scooterflasher.domain.models import FirmwareArtifact, MCUVariant, MemoryRegion, Target
+from scooterflasher.domain.enums import AdapterKind, FirmwareKind, RegionKind, SupportStatus
+from scooterflasher.domain.models import MCUVariant, MemoryRegion, Target
 from scooterflasher.registry.loader import DeviceRegistry
 
 
@@ -190,9 +190,9 @@ def test_pick_backup_dir_raises_when_none_found(tmp_path: Path) -> None:
         _wizard.pick_backup_dir(tmp_path / "does-not-exist")
 
 
-def _target() -> Target:
+def _target(target_id: str = "xiaomi-m365-esc") -> Target:
     return Target(
-        id="test-target",
+        id=target_id,
         mcu=MCUVariant(
             name="Test",
             family="Test",
@@ -205,10 +205,22 @@ def _target() -> Target:
     )
 
 
+def test_infer_firmware_kind_esc_is_drv() -> None:
+    assert _wizard._infer_firmware_kind(_target("xiaomi-m365-esc")) == FirmwareKind.DRV
+
+
+def test_infer_firmware_kind_ble_is_ble() -> None:
+    assert _wizard._infer_firmware_kind(_target("xiaomi-m365-ble")) == FirmwareKind.BLE
+
+
+def test_infer_firmware_kind_unknown_suffix_is_none() -> None:
+    assert _wizard._infer_firmware_kind(_target("xiaomi-m365-bms")) is None
+
+
 def test_pick_firmware_writes_skip_returns_empty(tmp_path: Path) -> None:
     catalog_service = MagicMock()
     with patch.object(_wizard.inquirer, "checkbox", return_value=_mock_execute([])):
-        writes = _wizard.pick_firmware_writes(catalog_service, _target())
+        writes = _wizard.pick_firmware_writes(catalog_service, "xiaomi-m365", _target())
     assert writes == ()
     catalog_service.load_all.assert_not_called()
 
@@ -217,14 +229,14 @@ def test_pick_firmware_writes_local_file(tmp_path: Path) -> None:
     fw_path = tmp_path / "fw.bin"
     fw_path.write_bytes(b"\x01\x02\x03")
     catalog_service = MagicMock()
-    catalog_service.load_all.return_value = ({}, [])
+    catalog_service.load_all.return_value = {}
 
     with (
         patch.object(_wizard.inquirer, "checkbox", return_value=_mock_execute(["firmware"])),
         patch.object(_wizard.inquirer, "fuzzy", return_value=_mock_execute(_wizard._LOCAL_FILE)),
         patch.object(_wizard.inquirer, "text", return_value=_mock_execute(str(fw_path))),
     ):
-        writes = _wizard.pick_firmware_writes(catalog_service, _target())
+        writes = _wizard.pick_firmware_writes(catalog_service, "xiaomi-m365", _target())
 
     assert len(writes) == 1
     assert writes[0].region_name == "firmware"
@@ -232,38 +244,34 @@ def test_pick_firmware_writes_local_file(tmp_path: Path) -> None:
     assert writes[0].artifact_support_status == SupportStatus.UNKNOWN
 
 
-def test_pick_firmware_writes_catalog_artifact_downloads_it(tmp_path: Path) -> None:
+def test_pick_firmware_writes_catalog_entry_downloads_it(tmp_path: Path) -> None:
     fw_path = tmp_path / "cached.bin"
     fw_path.write_bytes(b"\xaa\xbb")
-    artifact = FirmwareArtifact(
-        artifact_id="remote-fw",
-        origin="mine",
+    version_entry = FirmwareVersionEntry(
+        kind=FirmwareKind.DRV,
         version="1.0.0",
-        compatible_model_ids=("m",),
-        compatible_target_ids=("test-target",),
-        region_kind=RegionKind.FIRMWARE,
-        size_bytes=2,
+        urls=("https://example.invalid/a.bin",),
         sha256="0" * 64,
-        license="unknown",
-        support_status=SupportStatus.TESTED,
     )
-    entry = CatalogEntry(artifact=artifact, source_name="mine", local_path=None, mirrors=())
+    model_catalog = ModelFirmwareCatalog(
+        model_id="xiaomi-m365", name="Xiaomi M365", versions=(version_entry,)
+    )
 
     catalog_service = MagicMock()
-    catalog_service.load_all.return_value = ({"remote-fw": entry}, [])
-    catalog_service.download_artifact.return_value = fw_path
+    catalog_service.load_all.return_value = {"xiaomi-m365": model_catalog}
+    catalog_service.download.return_value = fw_path
 
     with (
         patch.object(_wizard.inquirer, "checkbox", return_value=_mock_execute(["firmware"])),
-        patch.object(_wizard.inquirer, "fuzzy", return_value=_mock_execute("remote-fw")),
+        patch.object(_wizard.inquirer, "fuzzy", return_value=_mock_execute("drv:1.0.0")),
     ):
-        writes = _wizard.pick_firmware_writes(catalog_service, _target())
+        writes = _wizard.pick_firmware_writes(catalog_service, "xiaomi-m365", _target())
 
     assert len(writes) == 1
-    assert writes[0].artifact_id == "remote-fw"
+    assert writes[0].artifact_id == "xiaomi-m365:drv:1.0.0"
     assert writes[0].data == b"\xaa\xbb"
-    assert writes[0].artifact_support_status == SupportStatus.TESTED
-    catalog_service.download_artifact.assert_called_once_with(entry)
+    assert writes[0].artifact_support_status == SupportStatus.EXPERIMENTAL
+    catalog_service.download.assert_called_once_with("xiaomi-m365", FirmwareKind.DRV, "1.0.0")
 
 
 def test_pick_flash_options_mass_erase_only(monkeypatch) -> None:
@@ -278,7 +286,7 @@ def test_pick_flash_options_mass_erase_only(monkeypatch) -> None:
         patch.object(_wizard, "pick_optional_bool_choice", return_value=None),
         patch.object(_wizard, "pick_optional_float", return_value=None),
     ):
-        options = _wizard.pick_flash_options(catalog_service, _target())
+        options = _wizard.pick_flash_options(catalog_service, "xiaomi-m365", _target())
 
     assert options.mass_erase is True
     assert options.writes == ()

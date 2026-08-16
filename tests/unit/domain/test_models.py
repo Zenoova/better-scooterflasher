@@ -12,7 +12,6 @@ from scooterflasher.domain.models import (
     AdapterConstraint,
     ArtifactConstraint,
     CapabilityStatus,
-    FirmwareArtifact,
     MCUVariant,
     MemoryRegion,
     ScooterProfile,
@@ -178,48 +177,6 @@ def test_profile_rejects_serial_rule_with_unknown_target() -> None:
 def test_profile_rejects_invalid_model_id_slug() -> None:
     with pytest.raises(ValidationError, match="kebab-case"):
         _profile(model_id="Xiaomi_M365")
-
-
-def _artifact(**overrides: object) -> FirmwareArtifact:
-    defaults: dict[str, object] = {
-        "artifact_id": "xiaomi-m365-firmware-1.2.3",
-        "origin": "builtin",
-        "version": "1.2.3",
-        "compatible_model_ids": ("xiaomi-m365",),
-        "compatible_target_ids": ("nrf51822-xiaomi",),
-        "region_kind": RegionKind.FIRMWARE,
-        "size_bytes": 4096,
-        "sha256": "a" * 64,
-        "license": "proprietary",
-        "support_status": SupportStatus.EXPERIMENTAL,
-    }
-    defaults.update(overrides)
-    return FirmwareArtifact(**defaults)  # type: ignore[arg-type]
-
-
-def test_artifact_valid_round_trip() -> None:
-    artifact = _artifact()
-    assert artifact.semantic_version.core == (1, 2, 3)
-
-
-def test_artifact_rejects_bad_sha256() -> None:
-    with pytest.raises(ValidationError, match="sha256"):
-        _artifact(sha256="not-hex")
-
-
-def test_artifact_rejects_bad_version() -> None:
-    with pytest.raises(ValidationError):
-        _artifact(version="not-a-version")
-
-
-def test_artifact_rejects_zero_size() -> None:
-    with pytest.raises(ValidationError):
-        _artifact(size_bytes=0)
-
-
-def test_artifact_rejects_empty_compatibility() -> None:
-    with pytest.raises(ValidationError):
-        _artifact(compatible_model_ids=())
 
 
 def test_userdata_layout_valid() -> None:

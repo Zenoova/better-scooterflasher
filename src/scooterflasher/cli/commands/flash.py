@@ -25,7 +25,12 @@ from scooterflasher.registry.loader import DeviceRegistry
 @click.command()
 @hardware_options
 @click.option("--write", "write_specs", multiple=True, help="REGION=PATH to write.")
-@click.option("--artifact", "artifact_specs", multiple=True, help="REGION=ARTIFACT_ID to write.")
+@click.option(
+    "--artifact",
+    "artifact_specs",
+    multiple=True,
+    help="REGION=KIND:VERSION (kind: drv|ble|bms): download and write a cataloged firmware.",
+)
 @click.option(
     "--mass-erase", is_flag=True, help="Erase the whole target, not just written regions."
 )
@@ -79,15 +84,15 @@ def flash(
     profile = resolve_or_pick_profile(registry, device)
     target = resolve_or_pick_target(profile, target_id)
     settings = load_settings()
-    catalog_service = build_catalog_service(settings)
+    catalog_service = build_catalog_service()
 
     nothing_specified = not write_specs and not artifact_specs and not mass_erase
     if nothing_specified and is_interactive():
-        options = pick_flash_options(catalog_service, target)
+        options = pick_flash_options(catalog_service, profile.model_id, target)
     elif nothing_specified:
         raise click.ClickException("pass at least one --write/--artifact, or --mass-erase")
     else:
-        writes = resolve_writes(write_specs, artifact_specs, catalog_service)
+        writes = resolve_writes(write_specs, artifact_specs, profile.model_id, catalog_service)
         options = FlashOptions(
             writes=writes,
             mass_erase=mass_erase,

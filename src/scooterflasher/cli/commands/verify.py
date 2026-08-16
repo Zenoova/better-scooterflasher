@@ -24,7 +24,10 @@ from scooterflasher.registry.loader import DeviceRegistry
 @hardware_options
 @click.option("--write", "write_specs", multiple=True, help="REGION=PATH to verify against.")
 @click.option(
-    "--artifact", "artifact_specs", multiple=True, help="REGION=ARTIFACT_ID to verify against."
+    "--artifact",
+    "artifact_specs",
+    multiple=True,
+    help="REGION=KIND:VERSION (kind: drv|ble|bms) to verify against.",
 )
 @click.pass_context
 def verify(
@@ -49,16 +52,16 @@ def verify(
     profile = resolve_or_pick_profile(registry, device)
     target = resolve_or_pick_target(profile, target_id)
     settings = load_settings()
-    catalog_service = build_catalog_service(settings)
+    catalog_service = build_catalog_service()
 
     if not write_specs and not artifact_specs:
         if not is_interactive():
             raise click.ClickException("pass at least one --write or --artifact to verify against")
-        writes = pick_firmware_writes(catalog_service, target)
+        writes = pick_firmware_writes(catalog_service, profile.model_id, target)
         if not writes:
             raise click.ClickException("no regions selected to verify")
     else:
-        writes = resolve_writes(write_specs, artifact_specs, catalog_service)
+        writes = resolve_writes(write_specs, artifact_specs, profile.model_id, catalog_service)
 
     adapter_config = resolve_or_pick_adapter_config(
         settings=settings,

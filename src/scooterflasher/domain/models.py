@@ -1,10 +1,12 @@
-"""Typed domain models: scooters, targets, MCUs, memory regions, firmware
-artifacts, user-data layouts, and capabilities.
+"""Typed domain models: scooters, targets, MCUs, memory regions, user-data
+layouts, and capabilities.
 
 Nothing in this module touches a subprocess, the filesystem, or the network.
 Every model validates itself on construction so an invalid registry profile
-or artifact record fails fast, close to its source, rather than at some
-later point deep in a flash operation.
+fails fast, close to its source, rather than at some later point deep in a
+flash operation. Firmware/version/download metadata lives in the catalog
+layer instead (``scooterflasher.catalog.models``) since it's about where to
+fetch bytes from, not a hardware fact.
 """
 
 from __future__ import annotations
@@ -19,10 +21,8 @@ from scooterflasher.domain.enums import (
     RegionKind,
     SupportStatus,
 )
-from scooterflasher.domain.version import SemanticVersion
 
 _SLUG_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
-_SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 
 
 def _validate_slug(value: str, field_name: str = "identifier") -> str:
@@ -323,59 +323,6 @@ class ScooterProfile(_Model):
             if c.capability == capability:
                 return c.status
         return SupportStatus.UNKNOWN
-
-
-class FirmwareArtifact(_Model):
-    """A single catalogued firmware/bootloader/softdevice/userdata binary.
-
-    Where to actually fetch the bytes from (possibly several mirrors) is
-    catalog-layer information, not a domain fact — see
-    ``scooterflasher.catalog.index.CatalogEntry.mirrors``.
-    """
-
-    artifact_id: str
-    origin: str
-    version: str
-    compatible_model_ids: tuple[str, ...]
-    compatible_target_ids: tuple[str, ...]
-    region_kind: RegionKind
-    size_bytes: int
-    sha256: str
-    license: str
-    support_status: SupportStatus
-    signature: str | None = None
-    notes: str = ""
-
-    @field_validator("version")
-    @classmethod
-    def _valid_semver(cls, v: str) -> str:
-        SemanticVersion.parse(v)  # raises InvalidVersion if malformed
-        return v
-
-    @field_validator("sha256")
-    @classmethod
-    def _valid_sha256(cls, v: str) -> str:
-        if not _SHA256_RE.match(v):
-            raise ValueError(f"sha256 {v!r} must be 64 lowercase hex characters")
-        return v
-
-    @field_validator("size_bytes")
-    @classmethod
-    def _positive_size(cls, v: int) -> int:
-        if v <= 0:
-            raise ValueError("size_bytes must be > 0")
-        return v
-
-    @field_validator("compatible_model_ids", "compatible_target_ids")
-    @classmethod
-    def _non_empty(cls, v: tuple[str, ...]) -> tuple[str, ...]:
-        if not v:
-            raise ValueError("artifact must declare at least one compatible model/target")
-        return v
-
-    @property
-    def semantic_version(self) -> SemanticVersion:
-        return SemanticVersion.parse(self.version)
 
 
 class UserDataFieldSpec(_Model):

@@ -1,82 +1,51 @@
-"""``scooterflasher catalogs`` needs no hardware; exercised fully via CliRunner."""
+"""``scooterflasher catalogs`` needs no hardware; exercised fully via CliRunner.
+
+Points HOME's catalog cache at a temp dir but leaves the *bundled* catalog
+(shipped empty with the package, under src/scooterflasher/catalog/entries/)
+alone, since there is no user-configurable catalog source anymore.
+"""
 
 from __future__ import annotations
 
-import hashlib
 import json
 from pathlib import Path
 
 from click.testing import CliRunner
 
+import scooterflasher.cli.commands.catalogs as catalogs_module
+from scooterflasher.catalog.service import CatalogService
 from scooterflasher.cli.main import cli
 
 
-def _write_local_catalog(directory: Path, artifact_id: str, data: bytes) -> None:
-    directory.mkdir(parents=True, exist_ok=True)
-    (directory / "fw.bin").write_bytes(data)
-    index = {
-        "artifacts": [
-            {
-                "artifact_id": artifact_id,
-                "version": "1.0.0",
-                "compatible_model_ids": ["ninebot-g2"],
-                "compatible_target_ids": ["ninebot-g2-esc"],
-                "region_kind": "firmware",
-                "size_bytes": len(data),
-                "sha256": hashlib.sha256(data).hexdigest(),
-                "license": "unknown",
-                "support_status": "experimental",
-                "file": "fw.bin",
-            }
-        ]
-    }
-    (directory / "catalog.json").write_text(json.dumps(index))
+def _write_model_yaml(entries_root: Path) -> None:
+    entries_root.mkdir(parents=True, exist_ok=True)
+    (entries_root / "m365.yaml").write_text(
+        """
+model_id: xiaomi-m365
+name: Xiaomi Mi Electric Scooter (M365)
+versions:
+  - kind: drv
+    version: "1.4.2"
+    urls:
+      - https://github.com/scooterhacking/firmware/raw/main/m365/drv-1.4.2.bin
+"""
+    )
 
 
-def _write_settings_with_local_source(config_dir: Path, local_dir: Path) -> None:
-    config_dir.mkdir(parents=True, exist_ok=True)
-    settings = {
-        "schema_version": 1,
-        "catalog_sources": [
-            {"name": "builtin", "kind": "builtin", "location": "", "priority": 0, "enabled": True},
-            {
-                "name": "mine",
-                "kind": "local",
-                "location": str(local_dir),
-                "priority": 10,
-                "enabled": True,
-            },
-        ],
-        "default_adapter": "auto",
-        "default_gpio_chip": 0,
-        "default_gpio_swdio": 22,
-        "default_gpio_swclk": 23,
-        "default_clock_khz": None,
-    }
-    (config_dir / "settings.json").write_text(json.dumps(settings))
-
-
-def test_catalogs_list_builtin_only_is_empty(tmp_path: Path, monkeypatch) -> None:
+def test_catalogs_list_bundled_catalog_is_empty(tmp_path: Path, monkeypatch) -> None:
     monkeypatch.setenv("SCOOTERFLASHER_HOME", str(tmp_path))
     result = CliRunner().invoke(cli, ["--json", "catalogs", "list"])
     assert result.exit_code == 0
     payload = json.loads(result.output)
-    assert payload["artifacts"] == []
-    assert payload["conflicts"] == []
+    assert payload["entries"] == []
+    assert payload["models"] == 0
 
 
-def test_catalogs_list_with_local_source(tmp_path: Path, monkeypatch) -> None:
+def test_catalogs_list_text_output(tmp_path: Path, monkeypatch) -> None:
     monkeypatch.setenv("SCOOTERFLASHER_HOME", str(tmp_path))
-    local_dir = tmp_path / "my-firmware"
-    _write_local_catalog(local_dir, "my-fw-1.0.0", b"\x01" * 32)
-    _write_settings_with_local_source(tmp_path / "config", local_dir)
-
-    result = CliRunner().invoke(cli, ["--json", "catalogs", "list"])
-    assert result.exit_code == 0, result.output
-    payload = json.loads(result.output)
-    ids = {a["artifact_id"] for a in payload["artifacts"]}
-    assert "my-fw-1.0.0" in ids
-    assert next(a for a in payload["artifacts"] if a["artifact_id"] == "my-fw-1.0.0")["available"]
+    result = CliRunner().invoke(cli, ["catalogs", "list"])
+    assert result.exit_code == 0
+    assert "models (0)" in result.output
 
 
 def test_catalogs_validate_ok(tmp_path: Path, monkeypatch) -> None:
@@ -86,64 +55,52 @@ def test_catalogs_validate_ok(tmp_path: Path, monkeypatch) -> None:
     assert "OK" in result.output
 
 
-def test_catalogs_update_unknown_source_fails_clearly(tmp_path: Path, monkeypatch) -> None:
+def test_catalogs_download_unknown_model_fails_clearly(tmp_path: Path, monkeypatch) -> None:
     monkeypatch.setenv("SCOOTERFLASHER_HOME", str(tmp_path))
-    result = CliRunner().invoke(cli, ["catalogs", "update", "not-a-real-source"])
+    result = CliRunner().invoke(cli, ["catalogs", "download", "not-a-real-model", "drv", "1.0.0"])
     assert result.exit_code != 0
-    assert "no remote catalog source" in result.output
+    assert "no cataloged firmware" in result.output
 
 
-def test_catalogs_list_text_output(tmp_path: Path, monkeypatch) -> None:
+def test_catalogs_download_invalid_kind_is_a_usage_error(tmp_path: Path, monkeypatch) -> None:
     monkeypatch.setenv("SCOOTERFLASHER_HOME", str(tmp_path))
-    result = CliRunner().invoke(cli, ["catalogs", "list"])
-    assert result.exit_code == 0
-    assert "sources" in result.output
-    assert "builtin" in result.output
+    result = CliRunner().invoke(cli, ["catalogs", "download", "xiaomi-m365", "not-a-kind", "1.0.0"])
+    assert result.exit_code != 0
+    assert "Invalid value" in result.output or "invalid choice" in result.output.lower()
 
 
 def test_catalogs_list_shows_mirror_labels(tmp_path: Path, monkeypatch) -> None:
     monkeypatch.setenv("SCOOTERFLASHER_HOME", str(tmp_path))
-    local_dir = tmp_path / "my-firmware"
-    local_dir.mkdir(parents=True)
-    data = b"\x01" * 16
-    index = {
-        "artifacts": [
-            {
-                "artifact_id": "remote-fw-1.0.0",
-                "version": "1.0.0",
-                "compatible_model_ids": ["ninebot-g2"],
-                "compatible_target_ids": ["ninebot-g2-esc"],
-                "region_kind": "firmware",
-                "size_bytes": len(data),
-                "sha256": hashlib.sha256(data).hexdigest(),
-                "license": "unknown",
-                "support_status": "experimental",
-                "mirrors": ["https://github.com/scooterhacking/firmware/raw/main/x.bin"],
-            }
-        ]
-    }
-    (local_dir / "catalog.json").write_text(json.dumps(index))
-    _write_settings_with_local_source(tmp_path / "config", local_dir)
+    entries_root = tmp_path / "entries"
+    _write_model_yaml(entries_root)
+    monkeypatch.setattr(
+        catalogs_module,
+        "build_catalog_service",
+        lambda: CatalogService(cache_base=tmp_path / "cache", entries_root=entries_root),
+    )
 
     result = CliRunner().invoke(cli, ["catalogs", "list"])
     assert result.exit_code == 0
+    assert "xiaomi-m365" in result.output
     assert "Github.com (scooterhacking/firmware)" in result.output
 
 
-def test_catalogs_download_unknown_artifact_fails_clearly(tmp_path: Path, monkeypatch) -> None:
+def test_catalogs_list_json_includes_entry_fields(tmp_path: Path, monkeypatch) -> None:
     monkeypatch.setenv("SCOOTERFLASHER_HOME", str(tmp_path))
-    result = CliRunner().invoke(cli, ["catalogs", "download", "not-a-real-artifact"])
-    assert result.exit_code != 0
-    assert "unknown artifact_id" in result.output
+    entries_root = tmp_path / "entries"
+    _write_model_yaml(entries_root)
+    monkeypatch.setattr(
+        catalogs_module,
+        "build_catalog_service",
+        lambda: CatalogService(cache_base=tmp_path / "cache", entries_root=entries_root),
+    )
 
-
-def test_catalogs_download_local_artifact_returns_local_path(tmp_path: Path, monkeypatch) -> None:
-    monkeypatch.setenv("SCOOTERFLASHER_HOME", str(tmp_path))
-    local_dir = tmp_path / "my-firmware"
-    _write_local_catalog(local_dir, "my-fw-1.0.0", b"\x01" * 32)
-    _write_settings_with_local_source(tmp_path / "config", local_dir)
-
-    result = CliRunner().invoke(cli, ["--json", "catalogs", "download", "my-fw-1.0.0"])
-    assert result.exit_code == 0, result.output
+    result = CliRunner().invoke(cli, ["--json", "catalogs", "list"])
+    assert result.exit_code == 0
     payload = json.loads(result.output)
-    assert payload["path"] == str(local_dir / "fw.bin")
+    assert payload["models"] == 1
+    entry = payload["entries"][0]
+    assert entry["model_id"] == "xiaomi-m365"
+    assert entry["kind"] == "drv"
+    assert entry["version"] == "1.4.2"
+    assert entry["has_sha256"] is False

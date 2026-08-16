@@ -1,4 +1,4 @@
-"""User-level configuration: catalog sources and default adapter settings.
+"""User-level configuration: default adapter settings.
 
 Read from and written to ``config_dir()/settings.json`` atomically
 (write-to-temp-then-rename) and always schema-validated on load, so a
@@ -14,7 +14,6 @@ from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, ValidationError
 
-from scooterflasher.catalog.models import CatalogSourceConfig
 from scooterflasher.config.paths import config_dir
 from scooterflasher.domain.enums import AdapterKind
 
@@ -29,9 +28,6 @@ class Settings(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     schema_version: int = 1
-    catalog_sources: tuple[CatalogSourceConfig, ...] = (
-        CatalogSourceConfig(name="builtin", kind="builtin", location="", priority=0),
-    )
     default_adapter: AdapterKind = AdapterKind.AUTO
     default_gpio_chip: int = 0
     default_gpio_swdio: int = 22

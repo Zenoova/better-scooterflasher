@@ -8,25 +8,21 @@ class CatalogError(Exception):
 
 
 class CatalogParseError(CatalogError):
-    """A catalog index file failed to parse or validate."""
+    """A catalog YAML file failed to parse or validate."""
 
 
-class ChecksumMismatchError(CatalogError):
-    """A resolved artifact's bytes did not match its recorded sha256."""
+class DuplicateModelError(CatalogError):
+    """Two catalog files declare the same model_id."""
 
 
-class ArtifactNotCachedError(CatalogError):
-    """A remote artifact's bytes are not available locally.
-
-    Never fetched implicitly — the caller must run an explicit download
-    (``catalogs update``) first.
-    """
+class UnknownFirmwareError(CatalogError):
+    """No cataloged entry matches the requested model/kind/version."""
 
 
 class DownloadError(CatalogError):
-    """An explicit artifact download failed (timeout, retries exhausted,
-    oversized response, or a checksum mismatch after transfer)."""
+    """A single URL fetch failed (timeout, retries exhausted, oversized
+    response, or a non-HTTP(S) URL)."""
 
 
 class AllMirrorsFailedError(CatalogError):
-    """Every configured mirror for an artifact failed to download."""
+    """Every URL for a firmware version failed to download or verify."""

@@ -19,11 +19,11 @@ from InquirerPy import inquirer
 from InquirerPy.base.control import Choice
 
 from scooterflasher.backend.openocd.adapters import AdapterConfig
-from scooterflasher.catalog.index import CatalogEntry
+from scooterflasher.catalog.models import ModelFirmwareCatalog
 from scooterflasher.catalog.service import CatalogService
 from scooterflasher.catalog.sources import format_source_label
 from scooterflasher.config.settings import Settings
-from scooterflasher.domain.enums import AdapterKind, SupportStatus
+from scooterflasher.domain.enums import AdapterKind, FirmwareKind, SupportStatus
 from scooterflasher.domain.models import ScooterProfile, Target
 from scooterflasher.flashops.plan import FlashOptions, WriteRequest
 from scooterflasher.registry.loader import DeviceRegistry
@@ -143,27 +143,40 @@ def pick_adapter_config(settings: Settings) -> AdapterConfig:
     )
 
 
+def _infer_firmware_kind(target: Target) -> FirmwareKind | None:
+    """Map a target's id suffix onto the catalog's board-kind vocabulary.
+
+    Only -esc (drv) and -ble targets exist in the registry today; there is
+    no bms target yet, so bms-cataloged firmware can't be resolved this
+    way (see catalog/entries/README.md).
+    """
+    if target.id.endswith("-esc"):
+        return FirmwareKind.DRV
+    if target.id.endswith("-ble"):
+        return FirmwareKind.BLE
+    return None
+
+
 def _pick_one_firmware(
     catalog_service: CatalogService,
-    merged: dict[str, CatalogEntry],
-    target: Target,
+    model_id: str,
+    model_catalog: ModelFirmwareCatalog | None,
+    kind: FirmwareKind | None,
     region_name: str,
 ) -> WriteRequest | None:
-    compatible = [e for e in merged.values() if target.id in e.artifact.compatible_target_ids]
+    candidates = (
+        [v for v in model_catalog.versions if v.kind == kind]
+        if model_catalog is not None and kind is not None
+        else []
+    )
     choices = [
         Choice(
-            value=e.artifact.artifact_id,
+            value=f"{v.kind.value}:{v.version}",
             name=(
-                f"{e.artifact.artifact_id} v{e.artifact.version} "
-                f"[{e.artifact.support_status.value}] "
-                + (
-                    ", ".join(format_source_label(u) for u in e.mirrors)
-                    if e.mirrors
-                    else e.source_name
-                )
+                f"{v.kind.value} {v.version} " + ", ".join(format_source_label(u) for u in v.urls)
             ),
         )
-        for e in compatible
+        for v in candidates
     ]
     choices.append(Choice(value=_LOCAL_FILE, name="→ local file..."))
     choices.append(Choice(value=_SKIP, name="→ don't write this region"))
@@ -189,18 +202,18 @@ def _pick_one_firmware(
             artifact_support_status=SupportStatus.UNKNOWN,
         )
 
-    entry = merged[picked]
-    local_path = catalog_service.download_artifact(entry)
+    picked_kind_str, picked_version = picked.split(":", 1)
+    local_path = catalog_service.download(model_id, FirmwareKind(picked_kind_str), picked_version)
     return WriteRequest(
         region_name=region_name,
         data=local_path.read_bytes(),
-        artifact_id=entry.artifact.artifact_id,
-        artifact_support_status=entry.artifact.support_status,
+        artifact_id=f"{model_id}:{picked_kind_str}:{picked_version}",
+        artifact_support_status=SupportStatus.EXPERIMENTAL,
     )
 
 
 def pick_firmware_writes(
-    catalog_service: CatalogService, target: Target
+    catalog_service: CatalogService, model_id: str, target: Target
 ) -> tuple[WriteRequest, ...]:
     region_choices = [
         Choice(value=r.name, name=f"{r.name} ({r.kind.value})") for r in target.regions
@@ -215,10 +228,13 @@ def pick_firmware_writes(
     if not region_names:
         return ()
 
-    merged, _conflicts = catalog_service.load_all()
+    models = catalog_service.load_all()
+    model_catalog = models.get(model_id)
+    kind = _infer_firmware_kind(target)
+
     writes: list[WriteRequest] = []
     for region_name in region_names:
-        write = _pick_one_firmware(catalog_service, merged, target, str(region_name))
+        write = _pick_one_firmware(catalog_service, model_id, model_catalog, kind, str(region_name))
         if write is not None:
             writes.append(write)
     return tuple(writes)
@@ -253,11 +269,13 @@ def pick_optional_bool_choice(message: str) -> bool | None:
     return result if isinstance(result, bool) else None
 
 
-def pick_flash_options(catalog_service: CatalogService, target: Target) -> FlashOptions:
+def pick_flash_options(
+    catalog_service: CatalogService, model_id: str, target: Target
+) -> FlashOptions:
     mass_erase = pick_bool("Mass-erase the whole target?", default=False)
     writes: tuple[WriteRequest, ...] = ()
     if not mass_erase or pick_bool("Also write firmware after the erase?", default=True):
-        writes = pick_firmware_writes(catalog_service, target)
+        writes = pick_firmware_writes(catalog_service, model_id, target)
     skip_backup = pick_bool("Skip the pre-write backup (not recommended)?", default=False)
     serial_number = pick_optional_text("New serial number (blank = don't change):")
     activation = pick_optional_bool_choice("Change activation state?")

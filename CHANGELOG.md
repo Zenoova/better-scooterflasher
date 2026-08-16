@@ -17,9 +17,8 @@ behavioral diff against V1). Everything below is `experimental`, not
   entry point, `ruff`/`mypy`/`pytest` quality tooling, and CI on Linux,
   Windows, and macOS.
 - Domain layer: typed, self-validating models for memory regions, MCU
-  variants, targets, scooter profiles, firmware artifacts, and user-data
-  layouts, plus a real semantic-version type (replacing V1's plain-string
-  version comparison).
+  variants, targets, scooter profiles, and user-data layouts, plus a real
+  semantic-version type (replacing V1's plain-string version comparison).
 - Device registry: schema-validated YAML profiles for all 18 models
   migrated from ScooterFlasher V1, using the corrected nRF51 BLE addresses
   from `origin/pyqt6@6db108e` rather than master's incorrect layout.
@@ -34,20 +33,25 @@ behavioral diff against V1). Everything below is `experimental`, not
   restore-user-data → reset → report, fully exercised against
   `FakeBackend` including failure, missing-confirmation, hardware-mismatch,
   and mass-erase-restores-userdata scenarios.
-- Multi-source firmware catalog (builtin/local/remote) with deterministic
-  precedence, visible conflict reporting, and download only on explicit
-  user action; the builtin catalog intentionally ships with zero
-  artifacts (V1's bundled binaries have no documented provenance). Each
-  artifact can list multiple mirror URLs, tried in order on download;
-  `catalogs list` shows each one as `Github.com (owner/repo)` /
-  `Gitlab.com (owner/repo)` / its capitalized domain.
+- Firmware catalog: a single bundled, version-controlled tree
+  (`catalog/entries/<brand>/<model>.yaml`, one file per model — name,
+  and per firmware `kind` (`drv`/`ble`/`bms`) a list of versions each
+  with one or more mirror URLs and an optional sha256) maintained only in
+  this repository; there is no user-configurable source and no way to
+  register a local firmware for reuse. Downloads only ever happen via an
+  explicit `catalogs download`, an explicit `--artifact` flag, or an
+  explicit pick in the interactive wizard, trying each mirror in order
+  and verifying sha256 when given. Ships empty (V1's bundled binaries
+  have no documented provenance). `catalogs list` shows each mirror as
+  `Github.com (owner/repo)` / `Gitlab.com (owner/repo)` / its capitalized
+  domain.
 - Interactive mode: every hardware command falls back to an arrow-key/
   fuzzy-search picker (InquirerPy) for any flag left unset in a real
   terminal — model, target, adapter (with follow-up prompts for GPIO
-  pins/serial/clock), firmware (browsing the merged catalog or a local
-  file), and a yes/no per required confirmation token. Purely additive:
-  every flag still works unchanged in a non-interactive shell/CI, which
-  gets the same clear "pass --x explicitly" error as before.
+  pins/serial/clock), firmware (browsing the catalog or a local file),
+  and a yes/no per required confirmation token. Purely additive: every
+  flag still works unchanged in a non-interactive shell/CI, which gets
+  the same clear "pass --x explicitly" error as before.
 - User-data codecs for the ESC (STM32F1x-family) and BLE (nRF51) userdata
   layouts, with golden binary fixtures.
 - Full CLI: `doctor`, `devices`, `adapters`, `probe`, `backup`, `plan`,
