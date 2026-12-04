@@ -1,0 +1,69 @@
+name: Release
+
+# On `stable`: work out the version from the Conventional Commits, stop there if
+# nothing calls for a release, otherwise run the tests and publish it.
+on:
+  push:
+    branches: [stable]
+  workflow_dispatch:
+    inputs:
+      finalize:
+        description: Publish the current release candidate as the final version
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  version:
+    if: github.ref == 'refs/heads/stable'
+    runs-on: ubuntu-latest
+    outputs:
+      release: ${{ steps.next.outputs.release }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Determine the next version
+        id: next
+        run: python3 .github/scripts/next_release.py ${{ inputs.finalize && '--finalize' || '' }}
+
+  test:
+    needs: version
+    if: needs.version.outputs.release == 'true'
+    uses: ./.github/workflows/ci.yml
+
+  release:
+    needs: [version, test]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Write the release notes
+        id: next
+        run: >-
+          python3 .github/scripts/next_release.py --notes-file "$RUNNER_TEMP/notes.md"
+          ${{ inputs.finalize && '--finalize' || '' }}
+
+      - name: Publish the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.next.outputs.tag }}
+          VERSION: ${{ steps.next.outputs.version }}
+          PRERELEASE: ${{ steps.next.outputs.prerelease }}
+        run: |
+          gh release create "$TAG" \
+            --target "$GITHUB_SHA" \
+            --title "$VERSION" \
+            --notes-file "$RUNNER_TEMP/notes.md" \
+            --prerelease="$PRERELEASE"
