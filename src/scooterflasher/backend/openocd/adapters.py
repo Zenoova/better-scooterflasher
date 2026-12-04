@@ -65,7 +65,7 @@ def interface_commands(config: AdapterConfig) -> list[str]:
         argv += ["-c", "transport select swd"]
     elif config.kind == AdapterKind.CUSTOM:
         assert config.custom_interface_cfg is not None
-        argv += ["-f", str(config.custom_interface_cfg)]
+        argv += ["-f", config.custom_interface_cfg.as_posix()]
     else:
         argv += ["-f", _STOCK_INTERFACE_CFG[config.kind]]
 

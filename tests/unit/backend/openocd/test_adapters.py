@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 import pytest
 
@@ -71,6 +71,17 @@ def test_custom_kind_uses_provided_path() -> None:
         AdapterConfig(kind=AdapterKind.CUSTOM, custom_interface_cfg=Path("/tmp/my.cfg"))
     )
     assert argv == ["-f", "/tmp/my.cfg"]
+
+
+def test_custom_kind_passes_windows_paths_with_forward_slashes() -> None:
+    # OpenOCD parses paths as Tcl, where a backslash is an escape character.
+    argv = interface_commands(
+        AdapterConfig(
+            kind=AdapterKind.CUSTOM,
+            custom_interface_cfg=PureWindowsPath(r"C:\openocd\my.cfg"),
+        )
+    )
+    assert argv == ["-f", "C:/openocd/my.cfg"]
 
 
 def test_non_positive_clock_is_rejected() -> None:
