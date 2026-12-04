@@ -95,6 +95,10 @@ behavioral diff against V1). Everything below is `experimental`, not
 
 ### Fixed
 
+- ESC region addresses are now absolute STM32F1 flash addresses (from
+  `0x08000000`). They had been copied from V1 as-is, but V1's numbers are
+  offsets into the flash bank (`flash write_bank`), so erase and write
+  were aimed at addresses with no flash bank.
 - `FlashOptions.serial_number`/`.activation`/`.mileage_km` are now
   actually applied to the userdata region during a flash — previously
   accepted, confirmation-token-gated, and silently no-op.
