@@ -18,6 +18,7 @@ from scooterflasher.flashops.state_machine import (
     FlashOperation,
     FlashOperationFailed,
 )
+from scooterflasher.registry.loader import DeviceRegistry
 
 EXPERIMENTAL = "experimental_profile:experimental"
 
@@ -64,8 +65,8 @@ def test_happy_path_backup_write_verify_reset(
         OperationStage.IDENTIFY,
         OperationStage.VALIDATE,
         OperationStage.BACKUP,
-        OperationStage.PLAN,
         OperationStage.CONFIRM,
+        OperationStage.PLAN,
         OperationStage.UNLOCK,
         OperationStage.ERASE,
         OperationStage.WRITE,
@@ -89,6 +90,37 @@ def test_missing_confirmation_fails_before_touching_hardware(
     assert EXPERIMENTAL in excinfo.value.cause.missing
     assert excinfo.value.report.status == OperationStatus.FAILED
     assert backend.write_log == []  # nothing was ever written
+
+
+def test_extract_uid_never_unlocks_before_confirmations_are_granted(tmp_path: Path) -> None:
+    # Reading the factory UID calls unlock(), which can mass-erase a
+    # protected chip, so it must not run until everything is confirmed.
+    class UnlockSpy(FakeBackend):
+        unlock_calls = 0
+
+        def unlock(self, target: Target) -> None:
+            self.unlock_calls += 1
+            super().unlock(target)
+
+    profile = DeviceRegistry.load_builtin().get("xiaomi-m365")
+    target = next(t for t in profile.targets if t.id.endswith("-esc"))
+    backend = UnlockSpy()
+    op = _operation(
+        profile,
+        target,
+        tmp_path,
+        backend=backend,
+        options=FlashOptions(extract_uid=True),
+        confirmed=frozenset({EXPERIMENTAL}),  # "uid_extraction" withheld
+    )
+
+    with pytest.raises(FlashOperationFailed) as excinfo:
+        op.run()
+
+    assert isinstance(excinfo.value.cause, ConfirmationRequiredError)
+    assert excinfo.value.cause.missing == ["uid_extraction"]
+    assert backend.unlock_calls == 0
+    assert excinfo.value.report.stages[-1].stage == OperationStage.CONFIRM
 
 
 def test_disconnected_backend_fails_at_discover(

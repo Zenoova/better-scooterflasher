@@ -1,9 +1,13 @@
 """The flash operation state machine.
 
-Stage order: discover, identify, validate, backup, plan, confirm, unlock if
+Stage order: discover, identify, validate, backup, confirm, plan, unlock if
 necessary, erase, write, verify, restore/preserve user data, reset, report.
 Any stage failure stops the operation immediately (fail closed) and is
 recorded in the returned report; nothing after a failed stage runs.
+
+Confirm must stay ahead of plan: the plan stage can call
+``backend.unlock()`` (to read the factory UID), which can mass-erase a
+protected chip.
 
 The plan stage also folds any requested serial_number/activation/
 mileage_km/extract_uid change into a real WriteRequest for the userdata
@@ -89,8 +93,8 @@ class FlashOperation:
             self._identify()
             required_confirmations = self._validate()
             self._backup()
-            self._plan_stage()
             self._confirm(required_confirmations)
+            self._plan_stage()
             self._unlock_if_needed()
             self._erase()
             self._write()
