@@ -39,17 +39,23 @@ from scooterflasher.registry.loader import DeviceRegistry
 
 # --------------------------------------------------------------------------
 # ESC (STM32F1-family) memory map. core.py:53-64 (flash_stm32): bootloader
-# at bank base (0), firmware at a fixed +0x1000, userdata at a
-# brand-dependent fixed offset. Unaffected by the pyqt6 BLE fix.
+# at bank base, firmware at a fixed +0x1000, userdata at a brand-dependent
+# fixed offset. Unaffected by the pyqt6 BLE fix.
+#
+# core.py passes those numbers to OpenOCD's `flash write_bank 0 <file>
+# [offset]`, so they are offsets into the flash bank, not addresses. The
+# bank starts at 0x08000000 (`flash bank ... stm32f1x 0x08000000` in V1's
+# target scripts). V2's registry and backend use absolute addresses.
 # --------------------------------------------------------------------------
 
-ESC_BOOTLOADER_START = 0x0
-ESC_FIRMWARE_START = 0x1000  # core.py:56
+ESC_FLASH_BASE = 0x08000000
+ESC_BOOTLOADER_START = ESC_FLASH_BASE
+ESC_FIRMWARE_START = ESC_FLASH_BASE + 0x1000  # core.py:56
 
 # core.py:44-46: XIAOMI_DEV -> brand "mi"; NINEBOT_DEV+XIAOMI_V2_DEV -> "nb".
 # core.py:58-61: userdata offset depends on that same brand grouping.
-ESC_USERDATA_START_XIAOMI_V1 = 0xF800  # core.py:61 (self.device in XIAOMI_DEV)
-ESC_USERDATA_START_NINEBOT_AND_XIAOMI_V2 = 0x1C000  # core.py:59
+ESC_USERDATA_START_XIAOMI_V1 = ESC_FLASH_BASE + 0xF800  # core.py:61 (self.device in XIAOMI_DEV)
+ESC_USERDATA_START_NINEBOT_AND_XIAOMI_V2 = ESC_FLASH_BASE + 0x1C000  # core.py:59
 
 # utils.py XIAOMI_DEV = ["m365","pro","pro2","1s","lite","mi3"]; everything
 # else (Ninebot + Xiaomi "V2" 4pro family) uses the other offset.

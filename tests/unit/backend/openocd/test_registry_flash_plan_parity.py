@@ -85,17 +85,29 @@ def test_ble_legacy_bootloader_write_targets_0x3c000() -> None:
     assert "0x3c000" in captured[0]
 
 
-def test_esc_xiaomi_v1_userdata_write_targets_0xf800() -> None:
+def test_esc_xiaomi_v1_userdata_write_targets_0x800f800() -> None:
     target = _esc_target("xiaomi-m365")
     backend, captured = _capturing_backend()
     backend.write_memory(target, target.region("userdata"), b"\x01\x02")
     assert "program" in captured[0]
-    assert "0xf800" in captured[0]
+    assert "0x800f800" in captured[0]
 
 
-def test_esc_ninebot_userdata_write_targets_0x1c000() -> None:
+def test_esc_ninebot_userdata_write_targets_0x801c000() -> None:
     target = _esc_target("ninebot-max")
     backend, captured = _capturing_backend()
     backend.write_memory(target, target.region("userdata"), b"\x01\x02")
     assert "program" in captured[0]
-    assert "0x1c000" in captured[0]
+    assert "0x801c000" in captured[0]
+
+
+def test_esc_erase_commands_stay_inside_the_stm32_flash_bank() -> None:
+    # STM32F1 flash is mapped at 0x08000000. OpenOCD has no flash bank at
+    # address 0, so bank-relative offsets cannot be erased or programmed.
+    target = _esc_target("xiaomi-m365")
+    backend, captured = _capturing_backend()
+    backend.erase(target, None)
+    joined = " ".join(captured)
+    assert "flash erase_address 0x8000000 " in joined  # bootloader
+    assert "flash erase_address 0x8001000 " in joined  # firmware
+    assert "flash erase_address 0x800f800 " in joined  # userdata

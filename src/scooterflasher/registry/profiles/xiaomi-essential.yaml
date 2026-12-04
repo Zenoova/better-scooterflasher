@@ -19,17 +19,17 @@ targets:
   regions:
   - name: bootloader
     kind: bootloader
-    start: 0
+    start: 0x08000000
     length: 4096
     description: DRV bootloader (mi_DRV.bin / mi_DRV_GD32.bin / nb_DRV.bin / nb_DRV_AT32.bin).
   - name: firmware
     kind: firmware
-    start: 4096
+    start: 0x08001000
     length: 59392
     description: ESC application firmware.
   - name: userdata
     kind: userdata
-    start: 63488
+    start: 0x0800F800
     length: 1023
     description: Configuration block (serial number, mileage, activation state).
 - id: xiaomi-essential-ble

@@ -102,13 +102,13 @@ def test_esc_userdata_offset_differs_by_brand_group() -> None:
     xiaomi_v2 = registry.get("xiaomi-4-pro-plus")
 
     esc = next(t for t in xiaomi_v1.targets if t.id.endswith("-esc"))
-    assert esc.region("userdata").start == 0xF800
+    assert esc.region("userdata").start == 0x0800F800
 
     esc = next(t for t in ninebot.targets if t.id.endswith("-esc"))
-    assert esc.region("userdata").start == 0x1C000
+    assert esc.region("userdata").start == 0x0801C000
 
     esc = next(t for t in xiaomi_v2.targets if t.id.endswith("-esc"))
-    assert esc.region("userdata").start == 0x1C000
+    assert esc.region("userdata").start == 0x0801C000
 
 
 def test_serial_number_rules_match_known_group_patterns() -> None:
