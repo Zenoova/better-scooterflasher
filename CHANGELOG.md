@@ -29,7 +29,7 @@ behavioral diff against V1). Everything below is `experimental`, not
   `10e16e2`) — with regression tests for V1's false-success bug and a
   log-pattern-table mutation bug present in both V1 and its fork.
 - Flash operation state machine: discover → identify → validate → backup →
-  plan → confirm → unlock-if-needed → erase → write → verify →
+  confirm → plan → unlock-if-needed → erase → write → verify →
   restore-user-data → reset → report, fully exercised against
   `FakeBackend` including failure, missing-confirmation, hardware-mismatch,
   and mass-erase-restores-userdata scenarios.
@@ -99,6 +99,9 @@ behavioral diff against V1). Everything below is `experimental`, not
   `0x08000000`). They had been copied from V1 as-is, but V1's numbers are
   offsets into the flash bank (`flash write_bank`), so erase and write
   were aimed at addresses with no flash bank.
+- The flash state machine now checks confirmations before the plan stage.
+  Previously, `--extract-uid` called `unlock()` (which can mass-erase a
+  protected chip) even when required confirmations were missing.
 - `FlashOptions.serial_number`/`.activation`/`.mileage_km` are now
   actually applied to the userdata region during a flash — previously
   accepted, confirmation-token-gated, and silently no-op.

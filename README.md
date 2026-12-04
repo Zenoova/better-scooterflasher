@@ -1,7 +1,7 @@
 # ScooterFlasher V2
 
 Safety-first firmware recovery and flashing tool for electric scooters, built
-around a probe → identify → validate → backup → plan → confirm → write →
+around a probe → identify → validate → backup → confirm → plan → write →
 verify workflow that fails closed on any ambiguity.
 
 > **Status: alpha, under active development.** V2 is a ground-up rebuild of
