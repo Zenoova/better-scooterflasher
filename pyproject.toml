@@ -1,10 +1,10 @@
 [build-system]
-requires = ["hatchling"]
+requires = ["hatchling", "hatch-vcs"]
 build-backend = "hatchling.build"
 
 [project]
 name = "scooterflasher"
-version = "2.0.0.dev0"
+dynamic = ["version"]
 description = "Safety-first firmware recovery and flashing tool for electric scooters"
 readme = "README.md"
 license = "GPL-3.0-or-later"
@@ -51,6 +51,10 @@ dev = [
     "types-PyYAML",
     "build>=1.2,<2",
 ]
+
+[tool.hatch.version]
+source = "vcs" # from the git tags the release workflow creates
+fallback-version = "0.0.0"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/scooterflasher"]

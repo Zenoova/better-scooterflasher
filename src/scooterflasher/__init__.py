@@ -1,3 +1,8 @@
 """ScooterFlasher V2 — safety-first firmware recovery and flashing tool."""
 
-__version__ = "2.0.0.dev0"
+from importlib.metadata import PackageNotFoundError, version
+
+try:
+    __version__ = version("scooterflasher")
+except PackageNotFoundError:  # running from a source tree that was never installed
+    __version__ = "0.0.0"
