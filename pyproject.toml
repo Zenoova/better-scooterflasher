@@ -65,6 +65,7 @@ include = ["src", "README.md", "LICENSE"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra --strict-markers"
+faulthandler_timeout = 120 # print the stacks if a test hangs
 markers = [
     "hardware: requires physical hardware-in-the-loop setup (deselected by default)",
 ]
