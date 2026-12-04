@@ -60,7 +60,7 @@ fallback-version = "0.0.0"
 packages = ["src/scooterflasher"]
 
 [tool.hatch.build.targets.sdist]
-include = ["src", "docs", "README.md", "LICENSE", "CHANGELOG.md"]
+include = ["src", "README.md", "LICENSE"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
