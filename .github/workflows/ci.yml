@@ -20,6 +20,13 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
 
+      # The GUI tests load Qt, which needs these even with the offscreen platform.
+      - name: Install Qt system libraries
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libegl1 libgl1 libxkbcommon0 libfontconfig1 libdbus-1-3
+
       - name: Install package (with dev extras)
         run: pip install -e ".[dev]"
 
