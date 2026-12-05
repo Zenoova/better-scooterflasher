@@ -1,4 +1,4 @@
-"""Behavioral parity layer against better-scooterflasher-fork/V1's
+"""Behavioral parity layer against better-scooterflasher-fork and the original's
 ground-truth flash memory maps.
 
 Every constant below is cited to an exact source line, re-derived
@@ -8,14 +8,14 @@ matter for the BLE (nRF51) map specifically:
 - ``master`` (== better-scooterflasher-fork's checked-out branch, base
   commit ``fd0de0f``): ``flash_nrf51`` hardcodes the bootloader at
   ``0x000000`` for every device - a bug ("colliding with reasonable
-  layouts near the top of a 256KB part", per docs/migration-from-v1.md).
+  layouts near the top of a 256KB part", per docs/migration-from-scooterflasher.md).
 - ``origin/pyqt6@6db108e`` ("Fix flashing BLE (thx @BastelPichi)"): a
-  real, unmerged commit on V1's own GitHub remote (verified via
+  real, unmerged commit on the original's own GitHub remote (verified via
   ``git log --all``/``git show`` in the reference clone - not present on
   ``master`` *or* on the fork, which branched from ``master`` before this
   fix existed) that corrects the bootloader address and one of the two
-  userdata addresses. This is the authoritative fix; V2's registry
-  already carries it. See docs/migration-from-v1.md for the full account
+  userdata addresses. This is the authoritative fix; Better ScooterFlasher's registry
+  already carries it. See docs/migration-from-scooterflasher.md for the full account
   and git-branch detail so a future contributor doesn't have to
   re-discover this by reading the fork's stale checked-out branch, which
   is exactly what a first pass at this audit did (see CHANGELOG).
@@ -44,8 +44,8 @@ from scooterflasher.registry.loader import DeviceRegistry
 #
 # core.py passes those numbers to OpenOCD's `flash write_bank 0 <file>
 # [offset]`, so they are offsets into the flash bank, not addresses. The
-# bank starts at 0x08000000 (`flash bank ... stm32f1x 0x08000000` in V1's
-# target scripts). V2's registry and backend use absolute addresses.
+# bank starts at 0x08000000 (`flash bank ... stm32f1x 0x08000000` in the original's
+# target scripts). Better ScooterFlasher's registry and backend use absolute addresses.
 # --------------------------------------------------------------------------
 
 ESC_FLASH_BASE = 0x08000000
@@ -118,7 +118,7 @@ BLE_LEGACY_MODELS = frozenset(
 )
 
 # 6db108e widens the BLE-unsupported list from just ["g2"] to
-# ["g2","f2","f2plus","f2pro"] + XIAOMI_V2_DEV (utils.py diff); V2's
+# ["g2","f2","f2plus","f2pro"] + XIAOMI_V2_DEV (utils.py diff); Better ScooterFlasher's
 # registry already reflects this exact list.
 BLE_UNSUPPORTED_MODELS = frozenset(
     {

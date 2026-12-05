@@ -3,7 +3,7 @@
 
 Every fixture here is entirely synthetic: hand-constructed byte-for-byte
 from the documented layout (see src/scooterflasher/userdata/esc.py and
-nrf51_ble.py, and docs/migration-from-v1.md), not derived from any real
+nrf51_ble.py, and docs/migration-from-scooterflasher.md), not derived from any real
 device or user's data. Run this script and commit its output whenever the
 documented layout changes:
 

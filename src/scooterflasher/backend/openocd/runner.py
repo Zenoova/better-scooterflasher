@@ -1,7 +1,7 @@
 """Run one OpenOCD subprocess invocation and interpret its result.
 
-This is the fix for ScooterFlasher V1's false-success bug (see the audit in
-docs/migration-from-v1.md). The original ``OpenOCD.run()``:
+This is the fix for the original ScooterFlasher's false-success bug (see the audit in
+docs/migration-from-scooterflasher.md). The original ``OpenOCD.run()``:
 
 1. never checked the subprocess exit code at all — success was decided
    purely by whether any configured error string happened to appear in

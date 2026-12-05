@@ -1,7 +1,7 @@
 """The OpenOCD ``ProgrammingBackend`` implementation.
 
 Every operation spawns one OpenOCD subprocess that runs its commands and
-exits (the same one-shot-per-operation model V1 used), rather than holding
+exits (the same one-shot-per-operation model the original used), rather than holding
 a persistent session — this keeps the process boundary, and therefore the
 exit-code/log-classification contract in ``runner.py``, simple to reason
 about and to test without real hardware.

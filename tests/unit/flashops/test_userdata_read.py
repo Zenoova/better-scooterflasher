@@ -167,7 +167,7 @@ def test_read_stm32_uid_reads_the_factory_uid_region() -> None:
     backend.write_memory(target, uid_region, b"\xaa" * STM32F1_UID_LENGTH)
     # Seeded while unprotected (FakeBackend.write_memory refuses to write
     # to a protected target); protect afterward to prove read_stm32_uid()
-    # unlocks before reading, the same way V1's read_uid_stm32() always
+    # unlocks before reading, the same way the original's read_uid_stm32() always
     # called `stm32f1x unlock 0` regardless of protection state.
     backend.protected = True
 

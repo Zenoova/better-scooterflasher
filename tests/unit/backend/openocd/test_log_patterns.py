@@ -1,4 +1,4 @@
-"""Regression coverage for the exact V1 log-pattern-table mutation bug."""
+"""Regression coverage for the exact original log-pattern-table mutation bug."""
 
 from __future__ import annotations
 
@@ -37,7 +37,7 @@ def test_catch_all_error_prefix_is_critical() -> None:
 
 
 def test_repeated_classification_of_multi_alternative_pattern_does_not_degrade() -> None:
-    """The exact V1 bug: a pattern list like ["Mass erase complete",
+    """The exact original bug: a pattern list like ["Mass erase complete",
     "mass erase complete"] got collapsed to whichever string was checked
     last, the first time *any* line was parsed, because the original code
     did `error['error'] = text` inside the alternatives loop. Every

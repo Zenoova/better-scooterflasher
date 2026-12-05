@@ -1,4 +1,4 @@
-"""Stable process exit codes for the ScooterFlasher CLI.
+"""Stable process exit codes for the Better ScooterFlasher CLI.
 
 These values are part of the public automation contract: scripts calling the
 CLI may branch on them, so existing codes must never be renumbered or

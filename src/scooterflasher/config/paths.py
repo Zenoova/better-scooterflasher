@@ -1,4 +1,4 @@
-"""Resolve platform-appropriate directories for ScooterFlasher state.
+"""Resolve platform-appropriate directories for Better ScooterFlasher state.
 
 All persistent state lives under directories resolved via ``platformdirs``
 rather than a hardcoded ``~/.scooterflasher``. Setting the

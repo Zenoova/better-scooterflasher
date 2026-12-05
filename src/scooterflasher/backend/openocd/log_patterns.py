@@ -1,7 +1,7 @@
 """Classify one line of OpenOCD output.
 
-ScooterFlasher V1's ``parse_logs``/``OPENOCD_ERRORS`` had a real bug found
-during the V2 audit: for any pattern whose ``error`` value was a list of
+The original ScooterFlasher's ``parse_logs``/``OPENOCD_ERRORS`` had a real bug found
+during the audit: for any pattern whose ``error`` value was a list of
 alternative strings, the loop did ``error['error'] = text`` on every check,
 permanently overwriting the pattern's alternatives with whichever string it
 last happened to compare against — for the remainder of the process, that
@@ -46,10 +46,10 @@ def _matches(alternative: str, line: str, match_type: MatchType) -> bool:
     return alternative in line
 
 
-# Ported from ScooterFlasher V1's OPENOCD_ERRORS / the fork's GPIO-adapter
+# Ported from the original ScooterFlasher's OPENOCD_ERRORS / the fork's GPIO-adapter
 # additions (better-scooterflasher-fork commit 10e16e2). The final
 # catch-all pattern relies on ordering (it must be checked last), same as
-# in V1 — classify_line() below preserves that by checking patterns in
+# in the original — classify_line() below preserves that by checking patterns in
 # table order and stopping at the first critical match.
 DEFAULT_PATTERNS: tuple[LogPattern, ...] = (
     LogPattern(
@@ -124,7 +124,7 @@ DEFAULT_PATTERNS: tuple[LogPattern, ...] = (
     # audit flagged as *inferred, not documented* in either reference repo:
     # examine-time hooks on modern OpenOCD failing because vendored Tcl used
     # the removed `mem2array` command. We don't have a confirmed log string
-    # for it, so we don't fabricate one here; see docs/migration-from-v1.md.
+    # for it, so we don't fabricate one here; see docs/migration-from-scooterflasher.md.
     LogPattern(
         alternatives=("Error",),
         message="Unknown error, check logs",

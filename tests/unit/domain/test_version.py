@@ -1,6 +1,6 @@
 """Regression coverage for semantic (not string) version comparison.
 
-V1 compared firmware versions as plain strings, so "1.9.0" < "1.10.0" would
+The original compared firmware versions as plain strings, so "1.9.0" < "1.10.0" would
 evaluate incorrectly under naive string comparison ("1.10.0" < "1.9.0").
 """
 

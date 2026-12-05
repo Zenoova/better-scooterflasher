@@ -21,7 +21,7 @@ htmlcov/
 .vscode/
 .DS_Store
 
-# ScooterFlasher runtime state (never commit user hardware data)
+# Better ScooterFlasher runtime state (never commit user hardware data)
 *.scooterflasher-backup/
 *.bin
 *.hex

@@ -257,7 +257,7 @@ def test_userdata_change_without_a_serial_number_rule_fails_clearly(tmp_path: Pa
 
 
 def test_serial_not_matching_the_profile_pattern_fails_clearly(tmp_path: Path) -> None:
-    # Same per-brand serial format V1 validated before touching hardware
+    # Same per-brand serial format the original validated before touching hardware
     # (e.g. Ninebot: 14 uppercase-alnum chars) - now enforced here too.
     target = _target()
     profile = _profile(target, rule=_rule(target, pattern=r"^[A-Z0-9]{14}$"))

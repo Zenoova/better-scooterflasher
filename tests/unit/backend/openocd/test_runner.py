@@ -1,5 +1,5 @@
 """Regression tests for the exact false-success bug documented in
-docs/migration-from-v1.md: exit code ignored, undefined failure state on
+docs/migration-from-scooterflasher.md: exit code ignored, undefined failure state on
 empty output, and the last-line-dropped read/poll race. None of these
 tests touch a real openocd binary — a fake Popen is injected instead.
 """
@@ -54,7 +54,7 @@ def test_success_when_exit_zero_and_clean_output() -> None:
 def test_v1_regression_nonzero_exit_with_no_output_fails_cleanly() -> None:
     """The exact original bug: no stderr output at all plus a non-zero exit
     code used to leave an uninitialized `failed` variable (UnboundLocalError
-    in V1) or, worse, be reported as success because only pattern-matched
+    in the original) or, worse, be reported as success because only pattern-matched
     text was ever consulted. Here it must fail cleanly with no exception."""
     process = FakeProcess(stdout=b"", returncode=1)
     result = run_openocd(["openocd"], popen_factory=_factory(process))
@@ -88,7 +88,7 @@ def test_benign_lines_with_zero_exit_succeed() -> None:
 
 
 def test_last_line_is_not_dropped() -> None:
-    """V1 read a line then called poll(); if the process exited exactly as
+    """The original read a line then called poll(); if the process exited exactly as
     it wrote its final (often most decisive) line, that line was read but
     never classified. communicate() reads to EOF, so the last line is
     always seen."""

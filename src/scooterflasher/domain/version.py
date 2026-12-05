@@ -1,6 +1,6 @@
 """Semantic version parsing and comparison.
 
-V1 compared firmware versions as plain strings, which orders "1.9.0" after
+The original compared firmware versions as plain strings, which orders "1.9.0" after
 "1.10.0". This module implements real semantic-version comparison
 (https://semver.org) so catalog and profile version constraints behave
 correctly.

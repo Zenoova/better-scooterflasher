@@ -50,7 +50,7 @@ class Capability(StrEnum):
 class FirmwareKind(StrEnum):
     """Which board/subsystem a cataloged firmware file is for.
 
-    DRV is V1's own term for the ESC/motor-controller board (its
+    DRV is the original's own term for the ESC/motor-controller board (its
     bootloader files are literally named ``mi_DRV.bin``/``nb_DRV.bin``);
     BLE is the dashboard board. BMS (battery management system) is
     cataloged for completeness but has no corresponding registry target

@@ -1,8 +1,8 @@
 """BLE dashboard (nRF51) user-data codec.
 
 23-byte blob, magic ``0x55AA`` at offset 0, an ASCII display-name/serial
-string (1-13 chars, null-padded) at offset 8. Confirmed by the V2 audit
-against ScooterFlasher V1's ``core.py`` BLE userdata generation.
+string (1-13 chars, null-padded) at offset 8. Confirmed by the audit
+against the original ScooterFlasher's ``core.py`` BLE userdata generation.
 """
 
 from __future__ import annotations

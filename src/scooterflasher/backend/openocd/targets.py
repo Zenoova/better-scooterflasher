@@ -49,9 +49,9 @@ def target_config_commands(mcu_family: str, *, allow_clone_chip: bool = False) -
     # before falling back to the genuine part's expected id; 0 is the
     # documented wildcard that accepts any tap id instead of rejecting a
     # clone's different one. Setting it via -c before -f (rather than
-    # bundling a modified copy of the stock script the way V1 did with
+    # bundling a modified copy of the stock script the way the original did with
     # stm32f1x-nocpuid.cfg/at32.cfg) covers every STM32F1-compatible clone
-    # uniformly, not just the two V1 happened to special-case.
+    # uniformly, not just the two the original happened to special-case.
     # UNVERIFIED AGAINST REAL HARDWARE - see backend.py's module docstring.
     return ["-c", "set CPUTAPID 0", "-f", cfg]
 

@@ -130,7 +130,7 @@ def test_serialize_rejects_negative_mileage(esc_xiaomi_v1_blob: bytes) -> None:
 
 
 def test_serialize_rejects_mileage_over_30000km(esc_xiaomi_v1_blob: bytes) -> None:
-    # Matches V1's own sanity bound (core.py: "Mileage must be between 0
+    # Matches the original's own sanity bound (core.py: "Mileage must be between 0
     # and 30000km") rather than only the raw uint32-milliseconds overflow.
     with pytest.raises(InvalidFieldError):
         esc.serialize(esc_xiaomi_v1_blob, sn_offset=32, sn_length=14, mileage_km=30000.1)

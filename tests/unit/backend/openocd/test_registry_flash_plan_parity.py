@@ -8,7 +8,7 @@ test_hardware_parity.py) is loaded from the real, built-in registry and
 driven through OpenOCDBackend.erase()/write_memory() with a fake
 subprocess; the resulting argv is asserted to contain the exact addresses
 origin/pyqt6@6db108e (BLE) / core.py (ESC) use - see
-docs/migration-from-v1.md for the full provenance.
+docs/migration-from-scooterflasher.md for the full provenance.
 """
 
 from __future__ import annotations

@@ -40,7 +40,7 @@ versions:
 ```
 
 - `kind` — which board this firmware is for: `drv` (the ESC/motor
-  controller — V1's own term, its bootloader files are literally named
+  controller — the original's own term, its bootloader files are literally named
   `mi_DRV.bin`/`nb_DRV.bin`), `ble` (the dashboard), or `bms` (battery
   management system — cataloged for completeness; no registry target
   exists for it yet, so `bms` entries can't be selected through
@@ -63,7 +63,7 @@ versions:
 Populated from [scooterhacking/firmware](https://github.com/scooterhacking/firmware)
 (no license file in that repository as of import; treat provenance as
 "reverse-engineered/community-sourced, not vendor-issued" the same way
-docs/migration-from-v1.md treats V1's bundled binaries). Every `sha256`
+docs/migration-from-scooterflasher.md treats the original's bundled binaries). Every `sha256`
 here was computed locally from the actual downloaded bytes at import
 time, not copied from anywhere. `bms`/`ble` entries exist for some models
 (e.g. `ninebot-g2`) that don't have a matching registry target for that
@@ -77,6 +77,6 @@ resolve it to a flashable region until that target exists.
 scooterhacking/firmware has no folder for them: `ninebot-f2-plus`,
 `ninebot-f2-pro`, `xiaomi-4-pro`, `xiaomi-4-pro-plus`, `xiaomi-4-pro-max`
 (all `support_status: experimental`/BLE-unsupported registry profiles
-already, per docs/migration-from-v1.md). That upstream repo also has
-`d/d18` and `d/d28` folders for scooters with no ScooterFlasher registry
+already, per docs/migration-from-scooterflasher.md). That upstream repo also has
+`d/d18` and `d/d28` folders for scooters with no Better ScooterFlasher registry
 profile at all; not imported.

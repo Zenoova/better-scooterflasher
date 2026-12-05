@@ -4,10 +4,10 @@ UID register directly, and build a WriteRequest that patches serial/
 mileage/activation/UID changes into an existing (or blank) userdata
 blob.
 
-V1 read this from a full RAM dump (``parse_userdata_esc_ram``) and wrote
+The original read this from a full RAM dump (``parse_userdata_esc_ram``) and wrote
 it by always regenerating the block from scratch
 (``generate_userdata_esc``, discarding anything it didn't itself set).
-V2 reads the same information straight out of the target's ``userdata``
+Better ScooterFlasher reads the same information straight out of the target's ``userdata``
 region, and *preserves* every field a patch doesn't touch rather than
 regenerating - ``userdata.esc.serialize()`` only overwrites the fields
 it's given. Both directions share ``profile.serial_number_rule`` as the
@@ -44,7 +44,7 @@ _UID_REGISTERS: dict[str, tuple[int, int]] = {"STM32F1": (0x1FFFF7E8, 12)}
 def read_stm32_uid(backend: ProgrammingBackend, target: Target) -> bytes:
     """Read the target MCU's factory-programmed unique device ID.
 
-    V1 called ``stm32f1x unlock 0`` immediately before this dump
+    The original called ``stm32f1x unlock 0`` immediately before this dump
     (``core.py``'s ``read_uid_stm32``) unconditionally, not only when the
     target was known to be protected - replicated here for the same
     reason: system-memory access under some RDP levels needs the unlock
@@ -120,8 +120,8 @@ def build_esc_userdata_patch(
     ``base`` outside the changed fields is preserved unchanged.
 
     Validates ``serial`` against ``profile.serial_number_rule.pattern``
-    when the rule sets one - V1 rejected a malformed serial (wrong
-    length/format per brand) before ever touching hardware; V2 modeled
+    when the rule sets one - the original rejected a malformed serial (wrong
+    length/format per brand) before ever touching hardware; Better ScooterFlasher modeled
     that same per-profile pattern in the registry but never enforced it
     until now.
     """

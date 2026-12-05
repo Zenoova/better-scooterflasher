@@ -1,8 +1,8 @@
 """ESC (motor controller) user-data codec.
 
-Layout reverse-engineered from ScooterFlasher V1 (``core.py``:
+Layout reverse-engineered from the original ScooterFlasher (``core.py``:
 ``generate_userdata_esc`` / ``parse_userdata_esc_ram``), confirmed by the
-V2 audit (see docs/migration-from-v1.md):
+Audit (see docs/migration-from-scooterflasher.md):
 
 - 1023-byte blob, magic ``5C 51 EE 07`` at offset 0.
 - Serial number: ASCII, at byte offset 168 for the Xiaomi V2 family
@@ -12,11 +12,11 @@ V2 audit (see docs/migration-from-v1.md):
 - UID: 12 bytes at offset 436; meaningful once the ESC has reported its
   UID (e.g. after ``--extract-uid``), all-zero otherwise.
 
-The activation-status readback V1 took from a *full RAM dump* used a
+The activation-status readback the original took from a *full RAM dump* used a
 different offset (58:60, big-endian) — that is a different, larger data
 structure (the whole RAM image, not the persisted userdata blob) and is
 not modeled here; see the module docstring caveat in
-docs/migration-from-v1.md before assuming the two are interchangeable.
+docs/migration-from-scooterflasher.md before assuming the two are interchangeable.
 """
 
 from __future__ import annotations
@@ -44,7 +44,7 @@ ACTIVATION_VALUE = 8
 UID_OFFSET = 436
 UID_LENGTH = 12
 
-# V1's flash_esc() rejected anything outside this range as an obvious typo
+# The original's flash_esc() rejected anything outside this range as an obvious typo
 # before ever touching hardware (core.py: "Mileage must be between 0 and
 # 30000km"); kept as a sanity bound here rather than only the raw
 # uint32-milliseconds overflow check below.

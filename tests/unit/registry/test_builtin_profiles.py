@@ -1,9 +1,9 @@
 """Golden tests over the real migrated device profiles.
 
-These pin the exact addresses reverse-engineered from ScooterFlasher V1 and
+These pin the exact addresses reverse-engineered from the original ScooterFlasher and
 its origin/pyqt6@6db108e BLE fix, so a future refactor of the registry or an
 accidental profile edit cannot silently drift from the values documented in
-docs/migration-from-v1.md.
+docs/migration-from-scooterflasher.md.
 """
 
 from __future__ import annotations
@@ -132,7 +132,7 @@ def test_serial_number_rules_match_known_group_patterns() -> None:
 
 
 def test_no_profile_claims_raspberry_pi_gpio_as_tested() -> None:
-    # V2 hasn't hardware-verified the ported GPIO transport yet.
+    # Better ScooterFlasher hasn't hardware-verified the ported GPIO transport yet.
     for profile in _registry():
         for ac in profile.adapter_constraints:
             if ac.adapter.value == "raspberrypi-gpio":

@@ -208,7 +208,7 @@ class FlashOperation:
         --write/--artifact already targeting the same region (patched on
         top of, so a fully custom blob can still have one field tweaked),
         then this operation's own pre-write backup of that region, then -
-        only if neither is available - a blank block (matching what V1
+        only if neither is available - a blank block (matching what the original
         always did). Because the exact bytes aren't known until here, the
         plan preview shown before confirming doesn't reflect them; a
         warning is recorded in the report to make that visible after the
