@@ -1,4 +1,4 @@
-"""ScooterFlasher V2 — safety-first firmware recovery and flashing tool."""
+"""Better ScooterFlasher — safety-first firmware recovery and flashing tool."""
 
 from importlib.metadata import PackageNotFoundError, version
 

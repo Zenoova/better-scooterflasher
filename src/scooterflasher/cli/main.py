@@ -12,7 +12,7 @@ from scooterflasher import __version__
 @click.option("--json", "json_output", is_flag=True, help="Emit machine-readable JSON output.")
 @click.pass_context
 def cli(ctx: click.Context, json_output: bool) -> None:
-    """ScooterFlasher V2 — safety-first firmware recovery and flashing tool."""
+    """Better ScooterFlasher — safety-first firmware recovery and flashing tool."""
     ctx.ensure_object(dict)
     ctx.obj["json"] = json_output
 

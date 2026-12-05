@@ -1,1 +1,1 @@
-"""Command-line interface for ScooterFlasher V2."""
+"""Command-line interface for Better ScooterFlasher."""

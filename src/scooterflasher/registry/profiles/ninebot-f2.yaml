@@ -1,5 +1,5 @@
-# Auto-migrated from ScooterFlasher V1 + origin/pyqt6@6db108e.
-# See docs/migration-from-v1.md for provenance and caveats.
+# Auto-migrated from the original ScooterFlasher + origin/pyqt6@6db108e.
+# See docs/migration-from-scooterflasher.md for provenance and caveats.
 schema_version: 1
 model_id: ninebot-f2
 display_name: Ninebot F2
@@ -64,7 +64,7 @@ capabilities:
 adapter_constraints:
 - adapter: stlink
   status: experimental
-  notes: Original ScooterFlasher V1 default adapter; not yet hardware-tested by V2.
+  notes: Default adapter of the original ScooterFlasher; not yet hardware-tested.
 - adapter: raspberrypi-gpio
   status: experimental
   max_clock_khz: 1000
@@ -78,8 +78,8 @@ artifact_constraints:
 - target_id: ninebot-f2-esc
   region_name: firmware
 support_status: experimental
-notes: Flash/RAM sizes for the ESC MCU are inferred from known region offsets in ScooterFlasher
-  V1, not confirmed against a datasheet. BLE (nRF51) flashing is explicitly UNSUPPORTED
+notes: Flash/RAM sizes for the ESC MCU are inferred from known region offsets in the original
+  ScooterFlasher, not confirmed against a datasheet. BLE (nRF51) flashing is explicitly UNSUPPORTED
   for this model, matching the check added in ScooterFlasher origin/pyqt6 commit 6db108e
   ('BLE flashing is not currently supported for this model'). No BLE target is defined;
   enabling it requires a tested profile update with hardware evidence.

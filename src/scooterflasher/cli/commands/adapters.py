@@ -18,21 +18,21 @@ _ADAPTER_NOTES: dict[AdapterKind, tuple[SupportStatus, str]] = {
     ),
     AdapterKind.STLINK: (
         SupportStatus.EXPERIMENTAL,
-        "Original ScooterFlasher V1 default adapter; implemented, not yet hardware-verified by V2.",
+        "Default adapter of the original ScooterFlasher; implemented, not yet hardware-verified.",
     ),
     AdapterKind.CMSIS_DAP: (
         SupportStatus.EXPERIMENTAL,
-        "Uses OpenOCD's stock interface/cmsis-dap.cfg; not hardware-verified by V2.",
+        "Uses OpenOCD's stock interface/cmsis-dap.cfg; not hardware-verified.",
     ),
     AdapterKind.JLINK: (
         SupportStatus.EXPERIMENTAL,
-        "Uses OpenOCD's stock interface/jlink.cfg; not hardware-verified by V2.",
+        "Uses OpenOCD's stock interface/jlink.cfg; not hardware-verified.",
     ),
     AdapterKind.RASPBERRY_PI_GPIO: (
         SupportStatus.EXPERIMENTAL,
         "Ported from better-scooterflasher-fork commit 10e16e2 (linuxgpiod, "
         "chip 0, SWDIO=GPIO22, SWCLK=GPIO23, no SRST by default); not "
-        "hardware-verified by V2.",
+        "hardware-verified.",
     ),
     AdapterKind.CUSTOM: (
         SupportStatus.EXPERIMENTAL,

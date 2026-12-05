@@ -32,7 +32,7 @@ def test_main_builds_app_and_window_and_returns_exec_result(monkeypatch) -> None
     result = app_module.main()
 
     assert result == 42
-    assert calls["application_name"] == "ScooterFlasher"
+    assert calls["application_name"] == "Better ScooterFlasher"
     assert calls["window_created"] is True
     assert calls["shown"] is True
     assert calls["size"] == (1200, 850)

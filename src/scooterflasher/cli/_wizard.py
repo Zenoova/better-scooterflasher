@@ -281,7 +281,7 @@ def pick_flash_options(
     serial_number = pick_optional_text("New serial number (blank = don't change):")
     activation = pick_optional_bool_choice("Change activation state?")
     mileage_km = pick_optional_float("New odometer value in km (blank = don't change):")
-    # Only STM32F1 ESC targets have a factory UID register V2 knows how to
+    # Only STM32F1 ESC targets have a factory UID register Better ScooterFlasher knows how to
     # read (see flashops/userdata_read.py); no point asking for a BLE/
     # other-family target where it can only fail.
     extract_uid = target.mcu.family == "STM32F1" and pick_bool(

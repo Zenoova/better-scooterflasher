@@ -42,7 +42,7 @@ class MainWindow(QMainWindow):
     def __init__(self, state: AppState | None = None, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.state = state if state is not None else AppState()
-        self.setWindowTitle("ScooterFlasher")
+        self.setWindowTitle("Better ScooterFlasher")
 
         central = QWidget()
         self.setCentralWidget(central)

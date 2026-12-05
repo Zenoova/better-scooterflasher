@@ -13,7 +13,7 @@ from scooterflasher.gui.main_window import MainWindow
 
 def main() -> int:
     app = QApplication(sys.argv)
-    app.setApplicationName("ScooterFlasher")
+    app.setApplicationName("Better ScooterFlasher")
     window = MainWindow()
     window.resize(1200, 850)
     window.show()

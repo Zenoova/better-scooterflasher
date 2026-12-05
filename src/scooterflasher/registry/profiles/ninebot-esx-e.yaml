@@ -1,5 +1,5 @@
-# Auto-migrated from ScooterFlasher V1 + origin/pyqt6@6db108e.
-# See docs/migration-from-v1.md for provenance and caveats.
+# Auto-migrated from the original ScooterFlasher + origin/pyqt6@6db108e.
+# See docs/migration-from-scooterflasher.md for provenance and caveats.
 schema_version: 1
 model_id: ninebot-esx-e
 display_name: Ninebot ES-series (E)
@@ -60,8 +60,8 @@ targets:
     start: 245760
     length: 16384
     description: 'BLE bootloader/SoftDevice image (mi_BLE.bin / mi_BLE_V2.bin / nb_BLE.bin).
-      UNVERIFIED: known bootloader binaries from V1 (~90-110KB) are larger than this
-      address-derived region; this is flagged in docs/migration-from-v1.md pending
+      UNVERIFIED: known bootloader binaries from the original (~90-110KB) are larger than this
+      address-derived region; this is flagged in docs/migration-from-scooterflasher.md pending
       hardware-in-the-loop confirmation of the real layout.'
   - name: uicr
     kind: uicr
@@ -100,7 +100,7 @@ capabilities:
 adapter_constraints:
 - adapter: stlink
   status: experimental
-  notes: Original ScooterFlasher V1 default adapter; not yet hardware-tested by V2.
+  notes: Default adapter of the original ScooterFlasher; not yet hardware-tested.
 - adapter: raspberrypi-gpio
   status: experimental
   max_clock_khz: 1000
@@ -116,5 +116,5 @@ artifact_constraints:
 - target_id: ninebot-esx-e-ble
   region_name: firmware
 support_status: experimental
-notes: Flash/RAM sizes for the ESC MCU are inferred from known region offsets in ScooterFlasher
-  V1, not confirmed against a datasheet.
+notes: Flash/RAM sizes for the ESC MCU are inferred from known region offsets in the original
+  ScooterFlasher, not confirmed against a datasheet.

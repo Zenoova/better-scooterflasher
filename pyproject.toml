@@ -10,7 +10,7 @@ readme = "README.md"
 license = "GPL-3.0-or-later"
 license-files = ["LICENSE"]
 requires-python = ">=3.11"
-authors = [{ name = "ScooterFlasher contributors" }]
+authors = [{ name = "Better ScooterFlasher contributors" }]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Environment :: Console",

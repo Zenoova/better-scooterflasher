@@ -1,1 +1,1 @@
-"""Reusable widgets for the ScooterFlasher GUI."""
+"""Reusable widgets for the Better ScooterFlasher GUI."""
